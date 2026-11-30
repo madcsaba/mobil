@@ -28,6 +28,12 @@
     </div>
   </section>
 
+  <nav class="tabs" role="tablist" aria-label="Nézetek">
+    <a href="#lista" id="tab-lista" role="tab" class="tab">Csomaglista</a>
+    <a href="#osszehasonlitas" id="tab-cmp" role="tab" class="tab">Összehasonlítás <span id="tab-count" class="pill">0</span></a>
+  </nav>
+
+  <div id="view-lista" role="tabpanel" aria-labelledby="tab-lista">
   <section class="panel filters" aria-label="Szűrők">
     <div class="row">
       <fieldset><legend>Szolgáltató</legend>
@@ -62,7 +68,7 @@
   <section aria-labelledby="list-h">
     <div class="listhead">
       <h2 id="list-h">Csomagok <span id="count" class="muted"></span></h2>
-      <button id="cmp-btn" class="btn" disabled>Kiválasztottak összevetése (0)</button>
+      <a id="cmp-btn" class="btn" href="#osszehasonlitas">Összehasonlítás (0)</a>
     </div>
     <div class="tablewrap">
       <table id="tbl">
@@ -87,13 +93,43 @@
     <p id="empty" class="muted" hidden>Nincs a szűrésnek megfelelő csomag.</p>
   </section>
 
-  <section id="cmp" class="panel" hidden aria-labelledby="cmp-h">
-    <div class="listhead">
-      <h2 id="cmp-h">Összevetés</h2>
-      <button id="cmp-clear" class="btn ghost">Kijelölés törlése</button>
+  </div>
+
+  <div id="view-cmp" role="tabpanel" aria-labelledby="tab-cmp" hidden>
+    <div class="cmp-layout">
+      <section class="panel picker" aria-labelledby="pick-h">
+        <div class="listhead">
+          <h2 id="pick-h">Csomagok kiválasztása</h2>
+          <button id="pick-clear" class="btn ghost" type="button">Összes törlése</button>
+        </div>
+        <label>Keresés<input type="search" id="pick-q" placeholder="pl. Prime, Mobil L, Tarifa…"></label>
+        <div class="pick-filters">
+          <label class="chk"><input type="checkbox" id="pick-e" checked> Forgalmazott</label>
+          <label class="chk"><input type="checkbox" id="pick-l" checked> Lezárt</label>
+        </div>
+        <div id="pick-list" class="pick-list"></div>
+      </section>
+
+      <section class="cmp-main" aria-labelledby="cmp-h">
+        <div class="listhead">
+          <h2 id="cmp-h">Összehasonlítás <span id="cmp-count" class="muted"></span></h2>
+          <div class="cmp-tools">
+            <label>Oszlopok sorrendje
+              <select id="cmp-sort">
+                <option value="cost">Becsült költség</option>
+                <option value="fee">Havidíj</option>
+                <option value="data">Adatkeret</option>
+                <option value="pick">Kiválasztás sorrendje</option>
+              </select>
+            </label>
+            <label class="chk"><input type="checkbox" id="cmp-diff"> Csak az eltérő sorok</label>
+          </div>
+        </div>
+        <p id="cmp-empty" class="panel hint">Válassz ki legalább két csomagot a bal oldali listából vagy a Csomaglista nézetben. Bármennyi kiválasztható; a táblázat oldalra görgethető, az első oszlop helyben marad.</p>
+        <div class="tablewrap cmp-wrap"><table id="cmp-tbl"></table></div>
+      </section>
     </div>
-    <div class="tablewrap"><table id="cmp-tbl"></table></div>
-  </section>
+  </div>
 
   <section class="panel notes">
     <h2>Módszertan és korlátok</h2>
