@@ -750,4 +750,17 @@
   bind();
   syncSelection();
   route();
+
+  // Csomagoldalról érkezve (?csomag=<slug>) rákeresünk a csomagra, és lenyitjuk
+  const deep = new URLSearchParams(location.search).get('csomag');
+  if (deep) {
+    fetch('slugs.json').then((r) => r.json()).then((map) => {
+      const name = map[deep];
+      if (!name) return;
+      $('#q').value = name;
+      render();
+      const first = $('#list .pkg-item');
+      if (first) { first.open = true; first.scrollIntoView({ block: 'center' }); }
+    }).catch(() => {});
+  }
 })();

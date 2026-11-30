@@ -38,6 +38,29 @@ Nyisd meg az `index.html`-t böngészőben. Szerver és build nem kell.
   szolgáltatótól jön. A mostani havi számlaösszeggel összevetve megmutatja a
   megtakarítást vagy a többletköltséget.
 
+## Build és közzététel
+
+A `main` ágra kerülő minden módosítás után a GitHub Actions
+(`.github/workflows/pages.yml`) lefuttatja a buildet, és közzéteszi az oldalt a
+GitHub Pages-en. Pull requestnél csak az ellenőrzés fut.
+
+```bash
+node build/build.mjs
+```
+
+A build (Node 22, külső csomag nélkül):
+
+- **ellenőrzi az adatokat** (`build/validate.mjs`): hiányzó vagy hibás mező,
+  ismeretlen forrás, ismétlődő név, valamint néhány kézzel ellenőrzött
+  regressziós ár. Hiba esetén leáll, így hibás díj nem kerül élesbe;
+- **csomagonként saját aloldalt** készít (`csomag/<név>/`), saját címmel és
+  megosztási előnézettel (Open Graph), a keresők számára sitemap-pel;
+- **telepíthető, offline is működő alkalmazást** (PWA) készít manifesttel és
+  service workerrel.
+
+A kimenet a `dist/` mappába kerül (ez nincs verziókezelve). A GitHub Pages
+beállítása: Settings → Pages → Source: **GitHub Actions**.
+
 ## Adatforrások
 
 | Szolgáltató | Dokumentum | Hatály |
