@@ -1,6 +1,7 @@
 (function () {
   'use strict';
-  const { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, COVERAGE, U } = window.TARIFA;
+  const { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, COVERAGE, NMHH_AHK, U } = window.TARIFA;
+  const nmhhLink = (p) => (p.st === 'e' ? `<a class="nmhh-link" href="${NMHH_AHK}" target="_blank" rel="noopener" title="Az NMHH hivatalos kalkulátora a ma előfizethető csomagokhoz">Hatósági összevetés: NMHH ↗</a>` : '');
   const covLink = (op, label) => `<a class="cov-link" href="${COVERAGE[op]}" target="_blank" rel="noopener">${label || `${op} lefedettség a címedre`} ↗</a>`;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -56,6 +57,7 @@
       data: n('#u-data'), min: n('#u-min'), sms: n('#u-sms'), eu: n('#u-eu'),
       months: parseInt($('#u-months').value, 10) || 1,
       infl: n('#u-infl'),
+      onnet: Math.min(100, n('#u-onnet')),
       entry: $('#u-entry').checked,
       disc: { Yettel: $('#d-Yettel').checked, Telekom: $('#d-Telekom').checked, One: $('#d-One').checked }
     };
@@ -89,15 +91,17 @@
       reasons.push('hívás nem lehetséges');
     }
 
+    // Ha a csomagban a saját hálózaton belüli hívás korlátlan, ezek a percek nem fogynak a keretből
+    const callMin = p.onnet ? u.min * (1 - (u.onnet || 0) / 100) : u.min;
     if (p.units) {
       // Telekom: közös perc+SMS egység
-      const over = Math.max(0, u.min + u.sms - p.min);
+      const over = Math.max(0, callMin + u.sms - p.min);
       if (over > 0) {
         if (p.minFee == null) unknown = true; else extra += over * p.minFee;
       }
     } else {
       if (p.cat !== 'net' || u.min === 0) {
-        const overMin = p.min === U ? 0 : Math.max(0, u.min - (p.min || 0));
+        const overMin = p.min === U ? 0 : Math.max(0, callMin - (p.min || 0));
         if (overMin > 0) {
           if (p.minFee == null) unknown = true; else extra += overMin * p.minFee;
         }
@@ -213,6 +217,7 @@
           <div class="pkg-actions">
             <label class="chk"><input type="checkbox" data-id="${p.id}" ${selected.has(p.id) ? 'checked' : ''}> Összehasonlításhoz</label>
             ${covLink(p.op)}
+            ${nmhhLink(p)}
             ${reportLink(p)}
             <a href="${esc(src.url)}" target="_blank" rel="noopener" class="src-link">Forrás: ${esc(src.title.split('–')[0].trim())}, ${esc(p.sec)}</a>
           </div>

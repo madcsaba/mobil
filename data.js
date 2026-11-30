@@ -335,6 +335,9 @@
   }
 
   const packages = [].concat(yettel, telekomCombos, telekomSingle, one);
+  // onnet: a saját hálózaton belüli hívás korlátlan (a perckereten felül)
+  const ONNET = /(One-hálózaton belül korlátlan|Telekom mobil( és otthoni)? irányba korlátlan)/;
+  packages.forEach((p) => { if (p.min !== U && ONNET.test(p.note || '')) p.onnet = true; });
   packages.forEach((p, i) => { p.id = 'p' + i; });
 
 
@@ -409,5 +412,8 @@
     One: 'https://www.one.hu/lefedettsegi-terkep'
   };
 
-  window.TARIFA = { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, COVERAGE, U, builtAt: '2026-11-30' };
+  // Az NMHH hivatalos Átlagos Havi Költségmutató (ÁHK) kalkulátora – forgalmazott csomagokhoz
+  const NMHH_AHK = 'https://nmhh.hu/cikk/259508/A_lakossagi_telefondijcsomagok_szolgaltatasai_es_varhato_havi_koltsegei';
+
+  window.TARIFA = { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, COVERAGE, NMHH_AHK, U, builtAt: '2026-11-30' };
 })();

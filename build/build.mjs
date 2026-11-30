@@ -109,6 +109,7 @@ for (const p of T.packages) {
     ${p.note ? `<p class="pkg-note">${esc(p.note)}</p>` : ''}
     ${p.parts ? `<p class="pkg-note">Összetevők: ${p.parts.map((x) => `${esc(x.name)} (${ft(x.fee)})`).join(' + ')}</p>` : ''}
     <p class="pkg-note">Forrás: <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.title)}</a>, hatályos: ${esc(src.date)}, ${esc(p.sec)}</p>
+    ${p.st === 'e' ? `<p class="pkg-note"><a href="${T.NMHH_AHK}" target="_blank" rel="noopener">Hatósági összevetés: az NMHH Átlagos Havi Költségmutató kalkulátora ↗</a></p>` : ''}
     <p class="pkg-note"><a class="report-link" href="${esc(reportUrl(p, src))}" target="_blank" rel="noopener">Hibát találtál? Jelezd</a></p>
   </section>
   <p class="hint">A díjak bruttó listaárak. Szerződéskötés előtt mindig a szolgáltató hatályos ÁSZF-jét ellenőrizd. Nem hivatalos szolgáltatói oldal.</p>

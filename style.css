@@ -521,3 +521,5 @@ input[value="One"] { accent-color: var(--one); }
 .report-link::before { content: "⚑ "; }
 .report-link:hover { text-decoration: underline; }
 .footer-report a { color: var(--amber); font-weight: 600; }
+.nmhh-link { font-size: .8rem; font-weight: 600; color: var(--teal); text-decoration: none; white-space: nowrap; }
+.nmhh-link:hover { text-decoration: underline; }

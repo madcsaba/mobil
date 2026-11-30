@@ -57,6 +57,7 @@
           </select>
         </label>
         <label title="A szolgáltatók évente a KSH fogyasztói árindexével emelik a havidíjat. 12 hónap után ezzel számolunk.">Éves díjemelés (%)<input type="number" id="u-infl" min="0" max="30" step="0.1" value="4.4"></label>
+        <label title="Egyes csomagokban (pl. Telekom Mobil M, One Tarifa S, régi One Go csomagok) a saját hálózaton belüli hívás korlátlan. Ha tudod, a hívásaid hány százaléka megy ugyanahhoz a szolgáltatóhoz, ezek a percek nem fogynak a keretből. Ha nem tudod, hagyd 0-n.">Hálózaton belüli hívások (%)<input type="number" id="u-onnet" min="0" max="100" step="5" value="0"></label>
         <fieldset><legend>Kedvezmények</legend>
           <label><input type="checkbox" id="d-Yettel"> Yettel e-Komfort</label>
           <label><input type="checkbox" id="d-Telekom"> Telekom e-pack</label>
@@ -267,7 +268,9 @@
         <li>Az adatok a szolgáltatók ÁSZF-jének díjszabási mellékleteiből származnak. Minden csomagnál fel van tüntetve a forrásdokumentum és a hatálybalépés dátuma.</li>
         <li>A díjak bruttó, havi listaárak, hűségidős kedvezmény, készülék- és akciós kedvezmény nélkül. A szolgáltatók évente inflációkövető díjkorrekciót alkalmaznak, ezért a tényleges számla eltérhet.</li>
         <li>Időtávos költség: az első 12 hónap a mai (kedvezményes, ha bekapcsoltad) havidíjjal, utána a megadott éves díjemeléssel növelve. Új szerződésnél ehhez jön a belépési díj (Telekom 5000 Ft; a One 10 000 Ft-os díját jelenleg akció elengedi; a Yettel mobil díjszabása nem nevez meg ilyet). Lezárt csomagra nem lehet új szerződést kötni, ezért ott nincs belépési díj. A váltási kalkulátor a mostani csomagodnál sem számol belépési díjat.</li>
-        <li>A becsült havi költség: havidíj + a kereten felüli percek a csomag percdíjával + kereten felüli SMS. Ha az adatkeret kevés, a csomag „nem fér bele” jelölést kap, mert a kereten túli adathasználatot a szolgáltatók általában lassítással vagy külön kiegészítővel kezelik, nem percdíjjal.</li>
+        <li>Hálózaton belüli hívások: a „További beállítások” alatt megadhatod, a hívásaid hány százaléka megy ugyanahhoz a szolgáltatóhoz. A saját hálózaton belül korlátlan csomagoknál (pl. Telekom Mobil M, One Tarifa S, régi One Go csomagok) ezek a percek nem fogynak a keretből. Alapértéke 0, ami ezeket a csomagokat inkább drágábbnak mutatja.</li>
+      <li>Hatósági összevetés: a ma előfizethető csomagokra az <a href="https://nmhh.hu/cikk/259508/A_lakossagi_telefondijcsomagok_szolgaltatasai_es_varhato_havi_koltsegei" target="_blank" rel="noopener">NMHH Átlagos Havi Költségmutató (ÁHK) kalkulátora</a> is ad becslést. Egy mintaprofilnál (150 perc, 25 SMS, 5 GB) a One és a Yettel csomagjainál forintra egyezik a két számítás; a Telekomnál az NMHH a belépési díj 12-ed részét a havi költségbe számolja, mi az időtávos összköltséghez adjuk.</li>
+      <li>A becsült havi költség: havidíj + a kereten felüli percek a csomag percdíjával + kereten felüli SMS. Ha az adatkeret kevés, a csomag „nem fér bele” jelölést kap, mert a kereten túli adathasználatot a szolgáltatók általában lassítással vagy külön kiegészítővel kezelik, nem percdíjjal.</li>
         <li>A Telekomnál a hang díjcsomag mellé kötelező adatcsomagot választani. A lista ezért az ÁSZF szerint megengedett hang + adat párosításokat mutatja, a két havidíj összegével.</li>
         <li>A Telekom „egység” keretei közösek a percekre és az SMS-ekre. A szolgáltatón belüli korlátlan hívásokat a „Perc” oszlop nem számolja, ezek a csomag megjegyzésében szerepelnek.</li>
         <li>Az eszköz csak a lakossági, havidíjas (utólag fizetett) mobilcsomagokat tartalmazza. A feltöltőkártyás (Domino, Tuti stb.), az üzleti és a flottás csomagok nincsenek benne.</li>
