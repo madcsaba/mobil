@@ -307,3 +307,90 @@ td.op::before { content: ""; display: inline-block; width: 8px; height: 8px; bor
 @media (max-width: 560px) {
   .hh-member { grid-template-columns: 22px repeat(3, minmax(0, 1fr)) 28px; gap: 6px; }
 }
+
+/* ---------- nyitó fejléc */
+.hero { padding-block: 28px 8px; }
+.brand-name { font: 700 .95rem var(--font-display); color: var(--muted); }
+.hero-title { margin: 18px 0 12px; font-size: clamp(1.8rem, 4.2vw, 2.9rem); line-height: 1.12; font-weight: 800; max-width: 20ch; letter-spacing: -.025em; }
+.hero-lead { margin: 0; font-size: 1.08rem; color: var(--muted); max-width: 62ch; }
+.hero-lead strong { color: var(--text); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 22px; }
+.btn-lg { padding: 11px 22px; font-size: .95rem; }
+.steps { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.steps li { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.steps strong { display: block; font-family: var(--font-display); }
+.steps p { margin: 4px 0 0; color: var(--muted); font-size: .86rem; }
+.step-n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font: 800 .9rem var(--font-display); }
+
+/* ---------- összecsukható részek */
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.panel-head h2 { margin: 0; }
+.hint-inline { font-size: .8rem; color: var(--faint); }
+details.more { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 10px; }
+details.more > summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--accent); list-style: none; display: inline-flex; gap: 8px; align-items: center; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--accent-soft); font-weight: 700; }
+details.more[open] > summary::before { content: "–"; }
+details.more > summary .muted { font-weight: 400; font-size: .82rem; }
+details.more .settings-row { border-top: 0; padding-top: 4px; }
+details.more > .row { margin-top: 12px; }
+
+/* ---------- lenyíló csomaglista */
+.list-legend { display: flex; justify-content: space-between; padding: 0 46px 6px 40px; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); font-weight: 600; }
+.pkg-list { display: flex; flex-direction: column; gap: 8px; }
+.pkg-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; transition: box-shadow .15s, border-color .15s; }
+.pkg-item:hover { border-color: var(--border-strong); }
+.pkg-item[open] { box-shadow: var(--shadow); border-color: var(--border-strong); }
+.pkg-item.is-best { border-color: #9fdcc2; box-shadow: 0 0 0 3px var(--ok-soft); }
+.pkg-item > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 13px 16px; }
+.pkg-item > summary::-webkit-details-marker { display: none; }
+.pkg-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.pkg-title { flex: 1; min-width: 0; font-weight: 600; }
+.pkg-title .badge { margin-left: 4px; vertical-align: 1px; }
+.pkg-title .aka { display: block; }
+.pkg-cost { flex: none; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.pkg-cost small { display: block; font-weight: 500; font-size: .74rem; }
+.chev { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; }
+.chev::after { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-1px, -1px); transition: transform .15s; }
+.pkg-item[open] .chev::after { transform: rotate(225deg) translate(-1px, -1px); }
+.pkg-body { padding: 0 16px 16px 38px; }
+.pkg-body .kv { margin-top: 0; padding-top: 12px; border-top: 1px solid var(--border); }
+.pkg-why, .pkg-note { margin: 10px 0 0; font-size: .85rem; color: var(--muted); }
+.pkg-why.cost-bad { color: var(--bad); }
+.pkg-actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-top: 14px; }
+.src-link { font-size: .8rem; color: var(--muted); }
+.more-btn { display: block; margin: 14px auto 0; }
+
+/* ---------- lábléc */
+.site-footer { margin-top: 28px; padding-block: 18px 36px; border-top: 1px solid var(--border); background: var(--surface); }
+.site-footer details.more { border-top: 0; margin-top: 0; padding-top: 0; }
+.site-footer .notes ul { margin-top: 10px; }
+.site-footer .meta { max-width: 130ch; }
+
+/* ---------- bemutató */
+.tour { position: fixed; inset: 0; z-index: 50; }
+.tour-spot { position: fixed; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(18, 24, 38, .55); transition: all .25s ease; pointer-events: none; outline: 2px solid #fff; }
+.tour-pop { position: fixed; background: var(--surface); border-radius: 14px; box-shadow: 0 12px 40px rgba(18, 24, 38, .25); padding: 16px 18px; }
+.tour-pop h3 { margin: 2px 0 6px; font: 800 1.1rem var(--font-display); }
+.tour-pop p { margin: 0; color: var(--muted); font-size: .9rem; }
+.tour-step { font-size: .75rem !important; color: var(--accent) !important; font-weight: 700; }
+.tour-actions { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+.tour-actions .grow-sp { flex: 1; }
+.tour-actions .btn { padding: 7px 14px; }
+.tour-actions .btn:disabled { opacity: .4; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
+@media (max-width: 640px) {
+  .list-legend { padding: 0 40px 6px 36px; }
+  .pkg-body { padding-left: 16px; }
+  .pkg-item > summary { gap: 10px; padding: 12px 12px; }
+}
+.pkg-item .pkg-dot.op-Yettel { background: var(--yettel); }
+.pkg-item .pkg-dot.op-Telekom { background: var(--telekom); }
+.pkg-item .pkg-dot.op-One { background: var(--one); }
+.pkg-title .aka { color: var(--one); font-weight: 500; font-size: .76rem; margin-top: 2px; }
+@media (max-width: 640px) {
+  .steps { gap: 8px; }
+  .steps li { padding: 10px 12px; }
+  .steps p { display: none; }
+  .hero-title { margin-top: 12px; }
+}

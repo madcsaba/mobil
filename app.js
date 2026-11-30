@@ -154,30 +154,50 @@
     let best = Infinity;
     for (const r of rows) if (r.ev.fits && r.ev.cost != null && r.ev.cost < best) { best = r.ev.cost; bestId = r.p.id; }
 
-    const tb = $('#tbl tbody');
-    tb.innerHTML = rows.map(({ p, ev }) => {
+    const PAGE = 25;
+    if (render.limitKey !== JSON.stringify([f, u])) { render.limit = PAGE; render.limitKey = JSON.stringify([f, u]); }
+    const shown = rows.slice(0, render.limit);
+    const kv = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+    $('#list').innerHTML = shown.map(({ p, ev }) => {
       const per = ftPerGb(p, u);
       const costCls = ev.cost == null ? '' : ev.fits ? 'cost-ok' : 'cost-bad';
       const costTxt = ev.cost == null ? '?' : ft(ev.cost);
       const why = ev.fits ? costNote(ev, u) : ev.reasons.join(', ');
-      const minTxt = p.cat === 'net' ? '–' : qty(p.min, p.units ? 'egység' : 'perc');
-      return `<tr class="${p.id === bestId ? 'best' : ''}">
-        <td class="c-sel"><input type="checkbox" data-id="${p.id}" aria-label="${esc(p.name)} kiválasztása" ${selected.has(p.id) ? 'checked' : ''}></td>
-        <td class="pkg">${esc(p.name)}${akaHtml(p)}${p.note ? `<small>${esc(p.note)}</small>` : ''}</td>
-        <td class="op op-${p.op}">${p.op}</td>
-        <td><span class="badge ${p.st === 'e' ? 'ertekesitheto' : 'lezart'}">${p.st === 'e' ? 'forgalmazott' : 'lezárt'}</span></td>
-        <td class="num">${ft(ev.fee)}${ev.fee !== p.fee ? '<small class="muted" style="display:block">kedvezménnyel</small>' : ''}</td>
-        <td class="num">${gb(p.data)}</td>
-        <td class="num">${minTxt}</td>
-        <td class="num">${p.cat === 'net' ? '–' : qty(p.sms, 'db')}</td>
-        <td class="num">${gb(p.eu)}</td>
-        <td class="num">${per == null ? (p.data === U ? '–' : '?') : nf0.format(per)}</td>
-        <td class="num"><span class="${costCls}">${costTxt}</span>${why ? `<small class="muted" style="display:block">${esc(why)}</small>` : ''}</td>
-      </tr>`;
+      const src = SOURCES[p.src];
+      return `<details class="pkg-item op-line-${p.op}${p.id === bestId ? ' is-best' : ''}" data-pid="${p.id}">
+        <summary>
+          <span class="pkg-dot op-${p.op}" aria-hidden="true"></span>
+          <span class="pkg-title">${esc(p.name)}${p.st === 'l' ? ' <span class="badge lezart">lezárt</span>' : ''}${p.id === bestId ? ' <span class="badge ertekesitheto">neked a legolcsóbb</span>' : ''}${p.aka ? `<small class="aka">korábban: ${esc(p.aka)}</small>` : ''}</span>
+          <span class="pkg-cost"><span class="${costCls}">${costTxt}</span>${ev.fits ? '' : '<small class="cost-bad">nem fér bele</small>'}</span>
+          <span class="chev" aria-hidden="true"></span>
+        </summary>
+        <div class="pkg-body">
+          <dl class="kv">
+            ${kv('Havidíj', `${ft(ev.fee)}${ev.fee !== p.fee ? ' <small class="muted">kedvezménnyel</small>' : ''}`)}
+            ${kv('Belföldi net', gb(p.data))}
+            ${kv('EU roaming net', gb(p.eu))}
+            ${kv('Perc', p.cat === 'net' ? 'nincs hívás' : qty(p.min, p.units ? 'egység (perc+SMS)' : 'perc'))}
+            ${kv('SMS', p.cat === 'net' ? '–' : qty(p.sms, 'db'))}
+            ${kv('Percdíj kereten felül', p.cat === 'net' || p.min === U ? '–' : p.minFee == null ? '?' : p.minFee + ' Ft')}
+            ${kv('Ft / GB', per == null ? (p.data === U ? 'korlátlan net' : '?') : nf0.format(per) + ' Ft')}
+            ${kv(esc(periodLabel(u)), `<span class="${costCls}">${costTxt}</span>`)}
+          </dl>
+          ${why ? `<p class="pkg-why ${ev.fits ? '' : 'cost-bad'}">${esc(why)}</p>` : ''}
+          ${p.note ? `<p class="pkg-note">${esc(p.note)}</p>` : ''}
+          ${p.parts ? `<p class="pkg-note">Összetevők: ${p.parts.map((x) => `${esc(x.name)} (${ft(x.fee)})`).join(' + ')}</p>` : ''}
+          <div class="pkg-actions">
+            <label class="chk"><input type="checkbox" data-id="${p.id}" ${selected.has(p.id) ? 'checked' : ''}> Összehasonlításhoz</label>
+            <a href="${esc(src.url)}" target="_blank" rel="noopener" class="src-link">Forrás: ${esc(src.title.split('–')[0].trim())}, ${esc(p.sec)}</a>
+          </div>
+        </div>
+      </details>`;
     }).join('');
+    const rest = rows.length - shown.length;
+    $('#more-btn').hidden = rest <= 0;
+    $('#more-btn').textContent = `További ${Math.min(PAGE, rest)} csomag (még ${rest})`;
 
     $('#count').textContent = `(${rows.length} / ${packages.length})`;
-    $('#cost-h').textContent = periodLabel(u).replace('Becsült ', '');
+    $('#cost-h').textContent = periodLabel(u);
     $('#empty').hidden = rows.length > 0;
     $('#empty').textContent = f.q
       ? `Nincs „${$('#q').value.trim()}” nevű csomag a jelenlegi szűréssel. A lista a hatályos ÁSZF-ekben szereplő csomagokat tartalmazza, a régi Vodafone-nevekkel (pl. Red, Go) együtt. Ellenőrizd a szolgáltató-, állapot- és típusszűrőket is.`
@@ -619,12 +639,79 @@
     });
     $('#pick-clear').addEventListener('click', () => { selected.clear(); saveSel(); syncSelection(); });
     window.addEventListener('hashchange', route);
+    $('#more-btn').addEventListener('click', () => { render.limit += 25; const k = render.limitKey; render(); render.limitKey = k; });
+    bindTour();
+  }
+
+  // ---------- végigvezető bemutató (clickthrough)
+  const TOUR = [
+    { sel: '#settings .usage', view: 'lista', title: 'Kezdd itt', text: 'Írd be, mennyit netezel, telefonálsz és SMS-ezel egy hónapban. Minden számítás ebből indul. A „További beállítások” alatt időtávot, díjemelést és kedvezményeket is megadhatsz.' },
+    { sel: '#list .pkg-item', view: 'lista', title: 'A neked megfelelő csomagok', text: 'A lista a becsült költség szerint rendez, legfelül a neked legolcsóbb, ami belefér a keretedbe. Kattints egy csomagra: lenyílnak a részletek, és ott jelölheted összehasonlításra.', open: true },
+    { sel: '#tab-cmp', view: 'lista', title: 'Összehasonlítás', text: 'A kiválasztott csomagokat itt teheted egymás mellé, akármennyit. A soronként legjobb értéket zölddel jelöljük.' },
+    { sel: '#tab-sw', view: 'lista', title: 'Mennyit spórolnék?', text: 'Add meg a mostani csomagodat (a régi Vodafone-neveket is felismeri), és megmutatjuk, mennyit spórolnál egy váltással egy év alatt.' },
+    { sel: '#tab-hh', view: 'lista', title: 'Az egész háztartás', text: 'Több mobil, otthoni internet és TV együtt: kiszámoljuk mindhárom szolgáltatónál a csomagkedvezményekkel, és összevetjük a mostani számláddal.' }
+  ];
+  let tourI = 0;
+  function tourShow() {
+    const st = TOUR[tourI];
+    if (st.view && view !== st.view) location.hash = '#lista';
+    const el = $(st.sel);
+    if (!el) { tourEnd(); return; }
+    if (st.open && el.tagName === 'DETAILS') el.open = true;
+    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      const pad = 8;
+      const spot = $('#tour-spot');
+      spot.style.top = `${r.top - pad}px`;
+      spot.style.left = `${r.left - pad}px`;
+      spot.style.width = `${r.width + pad * 2}px`;
+      spot.style.height = `${r.height + pad * 2}px`;
+      const pop = $('#tour-pop');
+      $('#tour-step').textContent = `${tourI + 1} / ${TOUR.length}`;
+      $('#tour-title').textContent = st.title;
+      $('#tour-text').textContent = st.text;
+      $('#tour-prev').disabled = tourI === 0;
+      $('#tour-next').textContent = tourI === TOUR.length - 1 ? 'Kész' : 'Tovább';
+      const below = r.bottom + 220 < innerHeight;
+      const w = Math.min(360, innerWidth - 32);
+      pop.style.width = `${w}px`;
+      pop.style.left = `${Math.max(16, Math.min(r.left, innerWidth - w - 16))}px`;
+      pop.style.top = below ? `${r.bottom + pad + 10}px` : `${Math.max(16, r.top - pad - 10 - pop.offsetHeight)}px`;
+      $('#tour-next').focus();
+    }, 380);
+  }
+  function tourStart() {
+    tourI = 0;
+    $('#tour').hidden = false;
+    document.body.classList.add('touring');
+    tourShow();
+  }
+  function tourEnd() {
+    $('#tour').hidden = true;
+    document.body.classList.remove('touring');
+    try { localStorage.setItem('mobiltarifa.tour.v1', 'done'); } catch (e) { /* nem kötelező */ }
+  }
+  function bindTour() {
+    $('#tour-btn').addEventListener('click', tourStart);
+    $('#tour-next').addEventListener('click', () => { if (tourI < TOUR.length - 1) { tourI++; tourShow(); } else tourEnd(); });
+    $('#tour-prev').addEventListener('click', () => { if (tourI > 0) { tourI--; tourShow(); } });
+    $('#tour-skip').addEventListener('click', tourEnd);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#tour').hidden) tourEnd(); });
+    addEventListener('resize', () => { if (!$('#tour').hidden) tourShow(); });
+    $('#start-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      location.hash = '#lista';
+      $('#settings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => $('#u-data').focus({ preventScroll: true }), 400);
+    });
   }
 
   function meta() {
     const parts = Object.values(SOURCES).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title.split('–')[0].trim())}</a> (${esc(s.date)})`);
     const counts = ['Yettel', 'Telekom', 'One'].map((o) => `${o}: ${packages.filter((p) => p.op === o).length}`).join(' · ');
     $('#meta').innerHTML = `${packages.length} csomag (${counts}). Források: ${parts.join(', ')}.`;
+    $('#hero-count').textContent = packages.length;
   }
 
   const SET_KEY = 'mobiltarifa.settings.v1';
