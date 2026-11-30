@@ -36,6 +36,11 @@ const nf = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 });
 const U = Infinity;
 const ft = (v) => (v == null ? '?' : nf.format(Math.round(v)) + ' Ft');
 const gb = (v) => (v == null ? '?' : v === U ? 'korlátlan' : v < 1 ? nf.format(v * 1000) + ' MB' : String(v).replace('.', ',') + ' GB');
+const reportUrl = (p, src) => 'https://github.com/madcsaba/mobil/issues/new?' + new URLSearchParams({
+  template: 'adathiba.yml', title: `[Adathiba] ${p.name}`, csomag: p.name,
+  jelenlegi: `Havidíj: ${ft(p.fee)}\nBelföldi net: ${gb(p.data)}\nEU roaming net: ${gb(p.eu)}\nÁllapot: ${p.st === 'e' ? 'forgalmazott' : 'lezárt'}`,
+  forras: `${src.title} (${src.date}), ${p.sec}: ${src.url}`
+}).toString();
 const qty = (v, unit) => (v == null ? '?' : v === U ? 'korlátlan' : v === 0 ? '–' : nf.format(v) + ' ' + unit);
 
 // ---- index.html: manifest, PWA-regisztráció, OG-címkék
@@ -104,6 +109,7 @@ for (const p of T.packages) {
     ${p.note ? `<p class="pkg-note">${esc(p.note)}</p>` : ''}
     ${p.parts ? `<p class="pkg-note">Összetevők: ${p.parts.map((x) => `${esc(x.name)} (${ft(x.fee)})`).join(' + ')}</p>` : ''}
     <p class="pkg-note">Forrás: <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.title)}</a>, hatályos: ${esc(src.date)}, ${esc(p.sec)}</p>
+    <p class="pkg-note"><a class="report-link" href="${esc(reportUrl(p, src))}" target="_blank" rel="noopener">Hibát találtál? Jelezd</a></p>
   </section>
   <p class="hint">A díjak bruttó listaárak. Szerződéskötés előtt mindig a szolgáltató hatályos ÁSZF-jét ellenőrizd. Nem hivatalos szolgáltatói oldal.</p>
 </main>

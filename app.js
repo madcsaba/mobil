@@ -11,6 +11,28 @@
   packages.forEach((p) => { byId[p.id] = p; byName[p.name] = p; if (p.aka) byName[p.aka] = p; });
   // A régi (pl. Vodafone Red) nevekre is találjon a keresés
   const matches = (p, q) => !q || p.name.toLowerCase().includes(q) || (p.aka || '').toLowerCase().includes(q) || (p.note || '').toLowerCase().includes(q);
+
+  // „Hibát találtál?” – előre kitöltött GitHub-hibajegy (.github/ISSUE_TEMPLATE/adathiba.yml)
+  const ISSUE_NEW = 'https://github.com/madcsaba/mobil/issues/new';
+  function reportUrl(p) {
+    const src = p && SOURCES[p.src];
+    const cur = p ? [
+      `Havidíj: ${ft(p.fee)}${p.alt != null && p.alt !== p.fee ? ` (kedvezményes: ${ft(p.alt)})` : ''}`,
+      `Belföldi net: ${gb(p.data)}`,
+      `EU roaming net: ${gb(p.eu)}`,
+      `Perc: ${p.cat === 'net' ? 'nincs hívás' : qty(p.min, p.units ? 'egység' : 'perc')}`,
+      `SMS: ${p.cat === 'net' ? '–' : qty(p.sms, 'db')}`,
+      `Állapot: ${p.st === 'e' ? 'forgalmazott' : 'lezárt'}`
+    ].join('\n') : '';
+    const q = new URLSearchParams({ template: 'adathiba.yml', title: `[Adathiba] ${p ? p.name : ''}` });
+    if (p) {
+      q.set('csomag', p.name);
+      q.set('jelenlegi', cur);
+      q.set('forras', `${src.title} (${src.date}), ${p.sec}: ${src.url}`);
+    }
+    return `${ISSUE_NEW}?${q.toString()}`;
+  }
+  const reportLink = (p) => `<a class="report-link" href="${esc(reportUrl(p))}" target="_blank" rel="noopener">Hibát találtál? Jelezd</a>`;
   const akaHtml = (p) => (p.aka ? `<small class="aka">korábban: ${esc(p.aka)}</small>` : '');
 
   // ---------- formázás
@@ -189,6 +211,7 @@
           <div class="pkg-actions">
             <label class="chk"><input type="checkbox" data-id="${p.id}" ${selected.has(p.id) ? 'checked' : ''}> Összehasonlításhoz</label>
             ${covLink(p.op)}
+            ${reportLink(p)}
             <a href="${esc(src.url)}" target="_blank" rel="noopener" class="src-link">Forrás: ${esc(src.title.split('–')[0].trim())}, ${esc(p.sec)}</a>
           </div>
         </div>
@@ -345,7 +368,7 @@
     html.push(row('Korábbi név', ps.map((p) => esc(p.aka || '–'))));
     html.push(row('Összetevők', ps.map((p) => (p.parts ? p.parts.map((x) => `${esc(x.name)}: ${ft(x.fee)}`).join('<br>') : '–'))));
     html.push(row('Megjegyzés', ps.map((p) => esc(p.note || '–'))));
-    html.push(row('Forrás', ps.map((p) => { const so = SOURCES[p.src]; return `<a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.title.split('–')[0].trim())}</a><br><small class="muted">${esc(so.date)} · ${esc(p.sec)}</small>`; }), null, false, true));
+    html.push(row('Forrás', ps.map((p) => { const so = SOURCES[p.src]; return `<a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.title.split('–')[0].trim())}</a><br><small class="muted">${esc(so.date)} · ${esc(p.sec)}</small><br>${reportLink(p)}`; }), null, false, true));
     html.push('</tbody>');
     $('#cmp-tbl').innerHTML = html.join('');
   }
@@ -717,6 +740,7 @@
     const counts = ['Yettel', 'Telekom', 'One'].map((o) => `${o}: ${packages.filter((p) => p.op === o).length}`).join(' · ');
     $('#meta').innerHTML = `${packages.length} csomag (${counts}). Források: ${parts.join(', ')}.`;
     $('#hero-count').textContent = packages.length;
+    $('#footer-report').href = reportUrl(null);
   }
 
   const SET_KEY = 'mobiltarifa.settings.v1';

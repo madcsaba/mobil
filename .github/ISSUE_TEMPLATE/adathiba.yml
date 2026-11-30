@@ -1,0 +1,58 @@
+name: Hibás csomagadat
+description: Rossz vagy elavult díj, keret vagy egyéb adat egy csomagnál
+title: "[Adathiba] "
+labels: [adathiba]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Köszönjük, hogy szólsz! Az adatokat a szolgáltatók ÁSZF-jéből emeljük ki, ezért egy forrásmegjelölés (ÁSZF-oldal, fejezetszám vagy számla) sokat segít az ellenőrzésben.
+        **Személyes adatot (név, telefonszám, ügyfélszám, cím) ne írj ide**, a hibajegyek nyilvánosak.
+  - type: input
+    id: csomag
+    attributes:
+      label: Csomag
+      description: A csomag neve, ahogy az oldalon szerepel
+      placeholder: pl. Yettel Prime M 2026
+    validations:
+      required: true
+  - type: dropdown
+    id: mezo
+    attributes:
+      label: Melyik adat hibás?
+      multiple: true
+      options:
+        - Havidíj
+        - Kedvezményes havidíj
+        - Belföldi net
+        - EU roaming net
+        - Perc
+        - SMS
+        - Percdíj / SMS-díj
+        - Állapot (forgalmazott / lezárt)
+        - Név vagy korábbi név
+        - Hiányzó csomag
+        - Egyéb
+    validations:
+      required: true
+  - type: textarea
+    id: jelenlegi
+    attributes:
+      label: Mit mutat most az oldal?
+      render: text
+  - type: input
+    id: helyes
+    attributes:
+      label: Mi a helyes adat?
+      placeholder: pl. a havidíj 18 290 Ft
+    validations:
+      required: true
+  - type: input
+    id: forras
+    attributes:
+      label: Forrás
+      description: ÁSZF-link és fejezetszám, vagy honnan tudod (pl. saját számla)
+  - type: textarea
+    id: megjegyzes
+    attributes:
+      label: Megjegyzés

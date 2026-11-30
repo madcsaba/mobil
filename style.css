@@ -517,3 +517,7 @@ input[value="One"] { accent-color: var(--one); }
 .site-footer { background: linear-gradient(180deg, var(--surface), #f7f5ff); }
 .pkg-page-op { margin: 18px 0 0; }
 .pkg-page-op .op { padding: 3px 10px; border-radius: 999px; background: var(--surface); }
+.report-link { font-size: .8rem; font-weight: 600; color: var(--amber); text-decoration: none; white-space: nowrap; }
+.report-link::before { content: "⚑ "; }
+.report-link:hover { text-decoration: underline; }
+.footer-report a { color: var(--amber); font-weight: 600; }
