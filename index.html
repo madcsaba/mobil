@@ -72,7 +72,60 @@
     <a href="#osszehasonlitas" id="tab-cmp" role="tab" class="tab">Összehasonlítás <span id="tab-count" class="pill">0</span></a>
     <a href="#valtas" id="tab-sw" role="tab" class="tab">Mennyit spórolnék?</a>
     <a href="#haztartas" id="tab-hh" role="tab" class="tab">Háztartás: mobil + net + TV</a>
+    <a href="#utmutato" id="tab-guide" role="tab" class="tab">Hogyan válts?</a>
   </nav>
+
+  <div id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <section class="panel guide" aria-labelledby="guide-h">
+      <h2 id="guide-h">Váltás lépésről lépésre</h2>
+      <p class="hint">A szolgáltatóváltás ma egyszerűbb, mint gondolnád: a telefonszámod megmarad, és a régi szerződésed felmondását is az új szolgáltató intézi. Néhány dolgot viszont érdemes előre végiggondolni.</p>
+      <ol class="guide-steps">
+        <li>
+          <h3>Nézd meg a lefedettséget ott, ahol a legtöbbet használod a telefont</h3>
+          <p>Otthon, a munkahelyeden, a nyaralónál. Mindhárom szolgáltató térképe cím szerint kereshető:</p>
+          <p class="cov-row" id="guide-cov"></p>
+          <p class="muted">Otthoni internetnél a szolgáltató a megrendeléskor a pontos címedre ellenőrzi, milyen technológia (optika, kábel, mobilhálózat) és milyen sebesség érhető el.</p>
+        </li>
+        <li>
+          <h3>Nézd meg, meddig tart a hűségidőd</h3>
+          <p>A számládon, az ügyfélszolgálati alkalmazásban vagy a szerződésedben találod. Határozott idő legfeljebb 24 hónapra köthető. Ha lejárt, a szerződésed határozatlan idejűvé vált, és díjfizetés nélkül felmondható; a felmondási idő az ÁSZF szerint legfeljebb egy hónap.</p>
+          <p>Ha még tart, és most váltasz, a szolgáltató a hűségidőre kapott kedvezmények arányos részét (és a kedvezményes készülék hátralévő részét) visszakérheti. Ennél többet nem. Számold bele a megtakarításba, vagy várd meg a lejáratot.</p>
+        </li>
+        <li>
+          <h3>Számold ki, mit veszítesz</h3>
+          <ul>
+            <li><strong>Régi csomagkedvezmény:</strong> a régi Magenta 1, a One sávos és Family kedvezmény, valamint a Yettel Full az új csomagnál megszűnhet, vagy csak kisebb mértékben jár.</li>
+            <li><strong>Lezárt csomag:</strong> ha most régi, már nem árult csomagod van, váltás után nem térhetsz vissza rá.</li>
+            <li><strong>Belépési díj:</strong> a Telekomnál 5000 Ft, a One-nál 10 000 Ft, hacsak akció el nem engedi.</li>
+          </ul>
+          <p>A <a href="#valtas">Mennyit spórolnék?</a> és a <a href="#haztartas">Háztartás</a> fül ezt kiszámolja helyetted.</p>
+        </li>
+        <li>
+          <h3>Az új szolgáltatónál kérd a számhordozást</h3>
+          <p>Csak egy helyen kell intézkedned: az új (átvevő) szolgáltatónál. Ő irányítja a folyamatot, és ő mondja fel a régi szerződésedet. A régi szolgáltatót nem kell felhívnod. A számhordozást a szolgáltatók nem korlátozhatják. Vidd magaddal a személyi igazolványodat és a lakcímkártyádat, valamint a régi szolgáltatónál használt ügyfélazonosítót, ha van.</p>
+        </li>
+        <li>
+          <h3>A váltás napja</h3>
+          <p>A szolgáltatás kiesése legfeljebb egy munkanap lehet. Ha ennél tovább tart, vagy a szolgáltató késik, kötbér illet meg; a mértékét a rendelet és az ÁSZF rögzíti. Az új SIM-kártya vagy eSIM a megadott időpontban kezd működni; addig a régit használd.</p>
+        </li>
+        <li>
+          <h3>Utána</h3>
+          <p>A régi szolgáltatótól még egy záró számla érkezik. Ha volt részletre vett készüléked, annak részletei tovább futhatnak. Ha meggondolnád magad: a szerződés megszűnése után még egy hónapig kérheted, hogy a régi számodat visszahordozhasd.</p>
+        </li>
+      </ol>
+
+      <div class="guide-rights">
+        <h3>A jogaid röviden</h3>
+        <ul>
+          <li>Telefonszámodat szolgáltatóváltáskor megtarthatod; a folyamatot az új szolgáltató intézi.</li>
+          <li>A szolgáltatás kiesése legfeljebb egy munkanap lehet.</li>
+          <li>Határozott idejű szerződés legfeljebb 24 hónapra köthető; idő előtti felmondáskor legfeljebb a kapott kedvezmények arányos része kérhető vissza.</li>
+          <li>Ha a szolgáltató a hátrányodra egyoldalúan módosítja a szerződést, általában díjmentesen felmondhatsz. Az ÁSZF-ben előre rögzített, inflációkövető díjemelésre ez jellemzően nem vonatkozik.</li>
+        </ul>
+        <p class="muted">Ez általános tájékoztatás, nem jogi tanácsadás. A pontos szabályokat a <a href="https://njt.jog.gov.hu/jogszabaly/2020-23-20-3H" target="_blank" rel="noopener">23/2020. (XII. 21.) NMHH rendelet</a> (szolgáltatóváltás, számhordozás) és a szolgáltató ÁSZF-je tartalmazza. Panasz esetén az <a href="https://nmhh.hu" target="_blank" rel="noopener">NMHH</a>-hoz fordulhatsz.</p>
+      </div>
+    </section>
+  </div>
 
   <div id="view-hh" role="tabpanel" aria-labelledby="tab-hh" hidden>
     <section class="panel" aria-labelledby="hh-h">

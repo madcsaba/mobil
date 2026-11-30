@@ -402,5 +402,12 @@
     }
   };
 
-  window.TARIFA = { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, U, builtAt: '2026-11-30' };
+  // A szolgáltatók hivatalos, cím szerint kereshető lefedettségi térképei (2026.11.30-án ellenőrizve)
+  const COVERAGE = {
+    Yettel: 'https://www.yettel.hu/lefedettsegi-terkep',
+    Telekom: 'https://www.telekom.hu/lakossagi/szolgaltatasok/mobil/lefedettseg',
+    One: 'https://www.one.hu/lefedettsegi-terkep'
+  };
+
+  window.TARIFA = { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, COVERAGE, U, builtAt: '2026-11-30' };
 })();

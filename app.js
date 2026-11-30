@@ -1,6 +1,7 @@
 (function () {
   'use strict';
-  const { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, U } = window.TARIFA;
+  const { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, COVERAGE, U } = window.TARIFA;
+  const covLink = (op, label) => `<a class="cov-link" href="${COVERAGE[op]}" target="_blank" rel="noopener">${label || `${op} lefedettség a címedre`} ↗</a>`;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
@@ -187,6 +188,7 @@
           ${p.parts ? `<p class="pkg-note">Összetevők: ${p.parts.map((x) => `${esc(x.name)} (${ft(x.fee)})`).join(' + ')}</p>` : ''}
           <div class="pkg-actions">
             <label class="chk"><input type="checkbox" data-id="${p.id}" ${selected.has(p.id) ? 'checked' : ''}> Összehasonlításhoz</label>
+            ${covLink(p.op)}
             <a href="${esc(src.url)}" target="_blank" rel="noopener" class="src-link">Forrás: ${esc(src.title.split('–')[0].trim())}, ${esc(p.sec)}</a>
           </div>
         </div>
@@ -240,13 +242,15 @@
 
   // ---------- nézetek
   let view = 'lista';
-  const VIEWS = { '#osszehasonlitas': 'cmp', '#valtas': 'sw', '#haztartas': 'hh' };
+  const VIEWS = { '#osszehasonlitas': 'cmp', '#valtas': 'sw', '#haztartas': 'hh', '#utmutato': 'guide' };
   function route() {
     view = VIEWS[location.hash] || 'lista';
     $('#view-lista').hidden = view !== 'lista';
     $('#view-cmp').hidden = view !== 'cmp';
     $('#view-sw').hidden = view !== 'sw';
     $('#view-hh').hidden = view !== 'hh';
+    $('#view-guide').hidden = view !== 'guide';
+    $('#tab-guide').setAttribute('aria-selected', String(view === 'guide'));
     $('#tab-hh').setAttribute('aria-selected', String(view === 'hh'));
     $('#tab-lista').setAttribute('aria-selected', String(view === 'lista'));
     $('#tab-cmp').setAttribute('aria-selected', String(view === 'cmp'));
@@ -592,6 +596,7 @@
         <p class="hh-sub">${esc(periodLabel(u))}: <strong>${ft(o.total)}</strong>${u.entry && u.months > 1 && o.entry ? ` <span class="muted">(belépési/telepítési díjjal: ${ft(o.entry)}${o.entryUnknown ? ' + nem ismert tétel' : ''})</span>` : ''}</p>
         ${save != null ? `<p class="hh-save ${save > 0 ? 'cost-ok' : 'cost-bad'}">${save > 0 ? 'Megtakarítás' : 'Többletköltség'} a mostanihoz képest: ${ft(Math.abs(save))} (${esc(periodLabel(u).replace('Becsült ', '').replace(' összköltség', ''))})</p>` : ''}
         <ul class="hh-lines">${lines.join('')}</ul>
+        <p class="hh-cov">${o.op === 'Vegyes' ? [...new Set([...o.mob.map((x) => x.p.op), o.net && o.net.op, o.tv && o.tv.op].filter(Boolean))].map((op) => covLink(op, op + ' lefedettség')).join(' · ') : covLink(o.op, 'Ellenőrizd a lefedettséget a címedre')}</p>
         <p class="hh-note">${o.op === 'Vegyes' ? 'Minden elem a legolcsóbb szolgáltatótól, csomagkedvezmény nélkül. Több szolgáltatónál több számla és szerződés.' : `<strong>${esc(B.name)}:</strong> ${esc(B.note)} <a href="${esc(SOURCES[B.src].url)}" target="_blank" rel="noopener">Forrás</a>`}</p>
       </article>`;
     });
@@ -736,6 +741,7 @@
   }
   $('#sw-list').innerHTML = Object.keys(byName).sort((a, b) => a.localeCompare(b, 'hu')).map((n) => `<option value="${esc(n)}">${byName[n].name !== n ? 'ma: ' + esc(byName[n].name) : ''}</option>`).join('');
 
+  $('#guide-cov').innerHTML = ['Yettel', 'Telekom', 'One'].map((op) => covLink(op, op + ' lefedettségi térkép')).join(' ');
   meta();
   loadSettings();
   loadHH();

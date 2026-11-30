@@ -394,3 +394,24 @@ details.more > .row { margin-top: 12px; }
   .steps p { display: none; }
   .hero-title { margin-top: 12px; }
 }
+
+/* ---------- lefedettség-linkek, váltási útmutató */
+.cov-link { font-size: .82rem; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.cov-link:hover { text-decoration: underline; }
+.hh-cov { margin: 0; font-size: .82rem; }
+.cov-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cov-row .cov-link { padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); }
+.guide { max-width: 860px; }
+.guide-steps { list-style: none; counter-reset: gs; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.guide-steps > li { counter-increment: gs; position: relative; padding: 0 0 18px 48px; border-left: 2px solid var(--border); margin-left: 15px; }
+.guide-steps > li:last-child { border-left-color: transparent; }
+.guide-steps > li::before { content: counter(gs); position: absolute; left: -16px; top: -2px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font: 800 .9rem var(--font-display); }
+.guide-steps h3 { margin: 2px 0 6px; font: 700 1.02rem var(--font-display); }
+.guide-steps p, .guide-steps li li { color: var(--muted); font-size: .92rem; max-width: 70ch; }
+.guide-steps p { margin: 0 0 8px; }
+.guide-steps ul { margin: 0 0 8px; padding-left: 18px; }
+.guide-rights { margin-top: 10px; padding: 16px 18px; border-radius: 12px; background: var(--accent-soft); }
+.guide-rights h3 { margin: 0 0 8px; font: 700 1rem var(--font-display); }
+.guide-rights ul { margin: 0 0 10px; padding-left: 18px; font-size: .9rem; }
+.guide-rights li + li { margin-top: 4px; }
+.guide-rights p { margin: 0; font-size: .82rem; }
