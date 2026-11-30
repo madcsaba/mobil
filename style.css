@@ -274,3 +274,5 @@ td.op::before { content: ""; display: inline-block; width: 8px; height: 8px; bor
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+.pkg small.aka, .pick-name small.aka { display: block; color: var(--one); font-weight: 500; font-size: .76rem; margin-top: 2px; }
+.pick-name small.aka { font-size: .74rem; }

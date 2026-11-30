@@ -7,7 +7,10 @@
   const selected = new Set();
   const byId = {};
   const byName = {};
-  packages.forEach((p) => { byId[p.id] = p; byName[p.name] = p; });
+  packages.forEach((p) => { byId[p.id] = p; byName[p.name] = p; if (p.aka) byName[p.aka] = p; });
+  // A régi (pl. Vodafone Red) nevekre is találjon a keresés
+  const matches = (p, q) => !q || p.name.toLowerCase().includes(q) || (p.aka || '').toLowerCase().includes(q) || (p.note || '').toLowerCase().includes(q);
+  const akaHtml = (p) => (p.aka ? `<small class="aka">korábban: ${esc(p.aka)}</small>` : '');
 
   // ---------- formázás
   const nf0 = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 });
@@ -135,7 +138,7 @@
     const u = usage();
     let rows = packages
       .filter((p) => f.ops.includes(p.op) && f.st.includes(p.st) && f.cat.includes(p.cat))
-      .filter((p) => !f.q || p.name.toLowerCase().includes(f.q) || (p.note || '').toLowerCase().includes(f.q))
+      .filter((p) => matches(p, f.q))
       .map((p) => ({ p, ev: evaluate(p, u) }));
     if (f.fits) rows = rows.filter((r) => r.ev.fits);
 
@@ -160,7 +163,7 @@
       const minTxt = p.cat === 'net' ? '–' : qty(p.min, p.units ? 'egység' : 'perc');
       return `<tr class="${p.id === bestId ? 'best' : ''}">
         <td class="c-sel"><input type="checkbox" data-id="${p.id}" aria-label="${esc(p.name)} kiválasztása" ${selected.has(p.id) ? 'checked' : ''}></td>
-        <td class="pkg">${esc(p.name)}${p.note ? `<small>${esc(p.note)}</small>` : ''}</td>
+        <td class="pkg">${esc(p.name)}${akaHtml(p)}${p.note ? `<small>${esc(p.note)}</small>` : ''}</td>
         <td class="op op-${p.op}">${p.op}</td>
         <td><span class="badge ${p.st === 'e' ? 'ertekesitheto' : 'lezart'}">${p.st === 'e' ? 'forgalmazott' : 'lezárt'}</span></td>
         <td class="num">${ft(ev.fee)}${ev.fee !== p.fee ? '<small class="muted" style="display:block">kedvezménnyel</small>' : ''}</td>
@@ -177,7 +180,7 @@
     $('#cost-h').textContent = periodLabel(u).replace('Becsült ', '');
     $('#empty').hidden = rows.length > 0;
     $('#empty').textContent = f.q
-      ? `Nincs „${$('#q').value.trim()}” nevű csomag a jelenlegi szűréssel. A lista csak a hatályos ÁSZF-ekben szereplő csomagokat tartalmazza; a megszűnt és más csomagra átvitt konstrukciók (pl. a régi Vodafone Red) már nincsenek bennük. Ellenőrizd a szolgáltató-, állapot- és típusszűrőket is.`
+      ? `Nincs „${$('#q').value.trim()}” nevű csomag a jelenlegi szűréssel. A lista a hatályos ÁSZF-ekben szereplő csomagokat tartalmazza, a régi Vodafone-nevekkel (pl. Red, Go) együtt. Ellenőrizd a szolgáltató-, állapot- és típusszűrőket is.`
       : 'Nincs a szűrésnek megfelelő csomag.';
   }
 
@@ -241,19 +244,19 @@
     for (const op of ['Yettel', 'Telekom', 'One']) {
       const items = packages
         .filter((p) => p.op === op && ((p.st === 'e' && showE) || (p.st === 'l' && showL)))
-        .filter((p) => !q || p.name.toLowerCase().includes(q) || selected.has(p.id))
+        .filter((p) => matches(p, q) || selected.has(p.id))
         .sort((a, b) => (b.st === 'e') - (a.st === 'e') || a.fee - b.fee);
       if (!items.length) continue;
       const nSel = items.filter((p) => selected.has(p.id)).length;
       html.push(`<details class="pick-group" ${q || nSel ? 'open' : ''}><summary><span class="op op-${op}">${op}</span> <span class="muted pick-count">${items.length} csomag${nSel ? ` · ${nSel} kiválasztva` : ''}</span></summary><ul>`);
       for (const p of items) {
         html.push(`<li><label class="pick-item"><input type="checkbox" data-id="${p.id}" ${selected.has(p.id) ? 'checked' : ''}>
-          <span class="pick-name">${esc(p.name.replace(/^(Yettel|Telekom|One) /, ''))}</span>
+          <span class="pick-name">${esc(p.name.replace(/^(Yettel|Telekom|One) /, ''))}${p.aka ? `<small class="aka">korábban: ${esc(p.aka)}</small>` : ''}</span>
           <span class="pick-meta">${p.st === 'e' ? '' : '<span class="badge lezart">lezárt</span> '}${ft(p.fee)}</span></label></li>`);
       }
       html.push('</ul></details>');
     }
-    $('#pick-list').innerHTML = html.join('') || '<p class="muted">Nincs találat. Csak a hatályos ÁSZF-ekben szereplő csomagok kereshetők; a megszűnt konstrukciók (pl. a régi Vodafone Red) nincsenek benne.</p>';
+    $('#pick-list').innerHTML = html.join('') || '<p class="muted">Nincs találat. A hatályos ÁSZF-ekben szereplő csomagok kereshetők, a régi Vodafone-nevekkel (pl. Red, Go) együtt.</p>';
   }
 
   // ---------- összehasonlító táblázat
@@ -313,6 +316,7 @@
     html.push(row('SMS a díjban', ps.map((p) => (p.cat === 'net' ? '–' : qty(p.sms, 'db')))));
     html.push(row('SMS-díj', ps.map((p) => (p.smsFee == null ? '?' : p.sms === U ? '–' : String(p.smsFee).replace('.', ',') + ' Ft'))));
     html.push(row('Ft / GB', ps.map((p) => { const v = ftPerGb(p); return v == null ? (p.data === U ? 'korlátlan net' : '?') : nf0.format(v) + ' Ft'; })));
+    html.push(row('Korábbi név', ps.map((p) => esc(p.aka || '–'))));
     html.push(row('Összetevők', ps.map((p) => (p.parts ? p.parts.map((x) => `${esc(x.name)}: ${ft(x.fee)}`).join('<br>') : '–'))));
     html.push(row('Megjegyzés', ps.map((p) => esc(p.note || '–'))));
     html.push(row('Forrás', ps.map((p) => { const so = SOURCES[p.src]; return `<a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.title.split('–')[0].trim())}</a><br><small class="muted">${esc(so.date)} · ${esc(p.sec)}</small>`; }), null, false, true));
@@ -360,7 +364,7 @@
 
     const html = [];
     html.push(`<div class="sw-current">
-      <div><span class="op op-${cur.op}">${cur.op}</span> <strong>${esc(cur.name)}</strong> <span class="badge ${cur.st === 'e' ? 'ertekesitheto' : 'lezart'}">${cur.st === 'e' ? 'forgalmazott' : 'lezárt'}</span></div>
+      <div><span class="op op-${cur.op}">${cur.op}</span> <strong>${esc(cur.name)}</strong>${cur.aka ? ` <span class="muted">(korábban ${esc(cur.aka)})</span>` : ''} <span class="badge ${cur.st === 'e' ? 'ertekesitheto' : 'lezart'}">${cur.st === 'e' ? 'forgalmazott' : 'lezárt'}</span></div>
       <dl class="kv">
         <div><dt>${esc(periodLabel(u))}</dt><dd>${cev.cost == null ? '?' : ft(cev.cost)}</dd></div>
         <div><dt>Havonta</dt><dd>${ft(cev.monthly)}</dd></div>
@@ -451,7 +455,7 @@
       if (cur && byName[cur]) $('#sw-cur').value = cur;
     } catch (e) { /* nem kötelező */ }
   }
-  $('#sw-list').innerHTML = packages.slice().sort((a, b) => a.name.localeCompare(b.name, 'hu')).map((p) => `<option value="${esc(p.name)}"></option>`).join('');
+  $('#sw-list').innerHTML = Object.keys(byName).sort((a, b) => a.localeCompare(b, 'hu')).map((n) => `<option value="${esc(n)}">${byName[n].name !== n ? 'ma: ' + esc(byName[n].name) : ''}</option>`).join('');
 
   meta();
   loadSettings();
