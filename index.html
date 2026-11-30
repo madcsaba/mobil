@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobiltarifa-összehasonlító</title>
+<meta name="description" content="Yettel, Telekom és One mobil díjcsomagjainak összehasonlítása az ÁSZF díjszabási mellékletei alapján – forgalmazott és lezárt (régi) csomagok.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Mobiltarifa-összehasonlító</h1>
+    <p class="lead">Yettel, Telekom és One lakossági mobil díjcsomagjai az ÁSZF díjszabási mellékletei alapján, a már nem értékesített (lezárt) csomagokkal együtt.</p>
+    <p class="meta" id="meta"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-labelledby="usage-h">
+    <h2 id="usage-h">Saját havi fogyasztás</h2>
+    <p class="hint">Add meg, mennyit használsz egy hónapban. A lista ennek alapján számolja ki a becsült havi költséget, és ellenőrzi, belefér-e a keretbe.</p>
+    <div class="usage">
+      <label>Mobilnet (GB)<input type="number" id="u-data" min="0" step="0.5" value="10"></label>
+      <label>Hívás (perc)<input type="number" id="u-min" min="0" step="10" value="200"></label>
+      <label>SMS (db)<input type="number" id="u-sms" min="0" step="5" value="20"></label>
+      <label>EU roaming net (GB)<input type="number" id="u-eu" min="0" step="0.5" value="0"></label>
+    </div>
+  </section>
+
+  <section class="panel filters" aria-label="Szűrők">
+    <div class="row">
+      <fieldset><legend>Szolgáltató</legend>
+        <label><input type="checkbox" name="op" value="Yettel" checked> Yettel</label>
+        <label><input type="checkbox" name="op" value="Telekom" checked> Telekom</label>
+        <label><input type="checkbox" name="op" value="One" checked> One</label>
+      </fieldset>
+      <fieldset><legend>Állapot</legend>
+        <label><input type="checkbox" name="st" value="ertekesitheto" checked> Forgalmazott</label>
+        <label><input type="checkbox" name="st" value="lezart" checked> Lezárt (régi)</label>
+      </fieldset>
+      <fieldset><legend>Típus</legend>
+        <label><input type="checkbox" name="cat" value="hang" checked> Hang + net</label>
+        <label><input type="checkbox" name="cat" value="mobilinternet" checked> Csak mobilnet</label>
+      </fieldset>
+    </div>
+    <div class="row">
+      <label class="grow">Keresés<input type="search" id="q" placeholder="pl. PRIME, Unlimited, Red…"></label>
+      <label>Rendezés
+        <select id="sort">
+          <option value="cost">Becsült havi költség</option>
+          <option value="fee">Havidíj</option>
+          <option value="data">Adatkeret (csökkenő)</option>
+          <option value="ftgb">Ft / GB</option>
+          <option value="name">Név</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="fits"> Csak ami belefér a keretbe</label>
+    </div>
+  </section>
+
+  <section aria-labelledby="list-h">
+    <div class="listhead">
+      <h2 id="list-h">Csomagok <span id="count" class="muted"></span></h2>
+      <button id="cmp-btn" class="btn" disabled>Kiválasztottak összevetése (0)</button>
+    </div>
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th class="c-sel"><span class="sr">Kiválasztás</span></th>
+            <th>Csomag</th>
+            <th>Szolgáltató</th>
+            <th>Állapot</th>
+            <th class="num">Havidíj</th>
+            <th class="num">Net</th>
+            <th class="num">Perc</th>
+            <th class="num">SMS</th>
+            <th class="num">EU net</th>
+            <th class="num">Ft/GB</th>
+            <th class="num">Becsült költség</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="empty" class="muted" hidden>Nincs a szűrésnek megfelelő csomag.</p>
+  </section>
+
+  <section id="cmp" class="panel" hidden aria-labelledby="cmp-h">
+    <div class="listhead">
+      <h2 id="cmp-h">Összevetés</h2>
+      <button id="cmp-clear" class="btn ghost">Kijelölés törlése</button>
+    </div>
+    <div class="tablewrap"><table id="cmp-tbl"></table></div>
+  </section>
+
+  <section class="panel notes">
+    <h2>Módszertan és korlátok</h2>
+    <ul>
+      <li>Az adatok a szolgáltatók ÁSZF-jének díjszabási mellékleteiből származnak. Minden csomagnál fel van tüntetve a forrásdokumentum és a hatálybalépés dátuma.</li>
+      <li>A díjak bruttó, havi listaárak, hűségidős kedvezmény, készülék- és akciós kedvezmény nélkül. A szolgáltatók évente inflációkövető díjkorrekciót alkalmaznak, ezért a tényleges számla eltérhet.</li>
+      <li>A becsült költség: havidíj + a kereten felüli percek a csomag percdíjával + kereten felüli SMS. Ha az adatkeret kevés, a csomag „nem fér bele” jelölést kap, mert a kereten túli adathasználatot a szolgáltatók általában lassítással vagy külön kiegészítővel kezelik, nem percdíjjal.</li>
+      <li>A Telekomnál a hang díjcsomag mellé kötelező adatcsomagot választani. A lista ezért az ÁSZF szerint megengedett hang + adat párosításokat mutatja, a két havidíj összegével.</li>
+      <li>A Telekom „egység” keretei közösek a percekre és az SMS-ekre. A szolgáltatón belüli korlátlan hívásokat a „Perc” oszlop nem számolja, ezek a csomag megjegyzésében szerepelnek.</li>
+      <li>Az eszköz csak a lakossági, havidíjas (utólag fizetett) mobilcsomagokat tartalmazza. A feltöltőkártyás (Domino, Tuti stb.), az üzleti és a flottás csomagok nincsenek benne.</li>
+      <li>Ahol az ÁSZF nem tartalmaz adatot, ott „?” szerepel. Az eszköz ilyenkor nem becsül.</li>
+      <li>Ez nem hivatalos szolgáltatói oldal. Szerződéskötés előtt mindig a hatályos ÁSZF-et kell ellenőrizni.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
