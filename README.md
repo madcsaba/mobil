@@ -18,6 +18,17 @@ Nyisd meg az `index.html`-t böngészőben. Szerver és build nem kell.
 - **Összevetés**: legfeljebb 4 csomag pipálható ki. Ezekről részletes, egymás
   melletti táblázat készül, a forrásdokumentum hivatkozásával és fejezetszámával.
 
+- **Időtáv, díjemelés, kedvezmények**: a költség számolható 1, 12 vagy 24
+  hónapra. 12 hónap után az eszköz a megadott éves (inflációkövető) díjemeléssel
+  számol. Új szerződésnél hozzáadja a belépési díjat (Telekom 5000 Ft, One
+  10 000 Ft). Az e-Komfort / e-pack / határozott idejű kedvezmény ki-be
+  kapcsolható.
+- **Mennyit spórolnék?** (`#valtas`): megadod a mostani csomagodat, és a
+  kalkulátor kilistázza azokat a forgalmazott csomagokat, amelyek belefértek a
+  fogyasztásodba. Megmutatja, mennyit spórolnál a választott időtávon és évente,
+  és figyelmeztet, ha a mostani csomagod lezárt, mert arra nem lehet
+  visszaváltani.
+
 ## Adatforrások
 
 | Szolgáltató | Dokumentum | Hatály |

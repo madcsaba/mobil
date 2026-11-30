@@ -17,21 +17,51 @@
 </header>
 
 <main class="wrap">
-  <section class="panel" aria-labelledby="usage-h">
+  <section class="panel" id="settings" aria-labelledby="usage-h">
     <h2 id="usage-h">Saját havi fogyasztás</h2>
-    <p class="hint">Add meg, mennyit használsz egy hónapban. A lista ennek alapján számolja ki a becsült havi költséget, és ellenőrzi, belefér-e a keretbe.</p>
+    <p class="hint">Add meg, mennyit használsz egy hónapban. Mindhárom nézet ebből számolja a becsült költséget, és ezzel ellenőrzi, belefér-e a keretbe. A beállításokat a böngésző megjegyzi.</p>
     <div class="usage">
       <label>Mobilnet (GB)<input type="number" id="u-data" min="0" step="0.5" value="10"></label>
       <label>Hívás (perc)<input type="number" id="u-min" min="0" step="10" value="200"></label>
       <label>SMS (db)<input type="number" id="u-sms" min="0" step="5" value="20"></label>
       <label>EU roaming net (GB)<input type="number" id="u-eu" min="0" step="0.5" value="0"></label>
     </div>
+    <div class="settings-row">
+      <label>Időtáv
+        <select id="u-months">
+          <option value="1">1 hónap</option>
+          <option value="12" selected>12 hónap</option>
+          <option value="24">24 hónap</option>
+        </select>
+      </label>
+      <label title="A szolgáltatók évente a KSH fogyasztói árindexével emelik a havidíjat. 12 hónap után ezzel számolunk.">Éves díjemelés (%)<input type="number" id="u-infl" min="0" max="30" step="0.1" value="4.4"></label>
+      <fieldset><legend>Kedvezmények</legend>
+        <label><input type="checkbox" id="d-Yettel"> Yettel e-Komfort</label>
+        <label><input type="checkbox" id="d-Telekom"> Telekom e-pack</label>
+        <label><input type="checkbox" id="d-One"> One határozott idő</label>
+      </fieldset>
+      <label class="chk"><input type="checkbox" id="u-entry" checked> Belépési díj új szerződésnél</label>
+    </div>
   </section>
 
   <nav class="tabs" role="tablist" aria-label="Nézetek">
     <a href="#lista" id="tab-lista" role="tab" class="tab">Csomaglista</a>
     <a href="#osszehasonlitas" id="tab-cmp" role="tab" class="tab">Összehasonlítás <span id="tab-count" class="pill">0</span></a>
+    <a href="#valtas" id="tab-sw" role="tab" class="tab">Mennyit spórolnék?</a>
   </nav>
+
+  <div id="view-sw" role="tabpanel" aria-labelledby="tab-sw" hidden>
+    <section class="panel" aria-labelledby="sw-h">
+      <h2 id="sw-h">Váltási kalkulátor</h2>
+      <div class="settings-row">
+        <label class="grow">Mostani csomagom<input type="search" id="sw-cur" list="sw-list" placeholder="Kezdd el gépelni, pl. Prime Plus 2024" autocomplete="off"></label>
+        <datalist id="sw-list"></datalist>
+        <label class="chk"><input type="checkbox" id="sw-same"> Csak a mostani szolgáltatómnál</label>
+        <label class="chk"><input type="checkbox" id="sw-cheaper" checked> Csak ami olcsóbb</label>
+      </div>
+      <div id="sw-result"></div>
+    </section>
+  </div>
 
   <div id="view-lista" role="tabpanel" aria-labelledby="tab-lista">
   <section class="panel filters" aria-label="Szűrők">
@@ -84,7 +114,7 @@
             <th class="num">SMS</th>
             <th class="num">EU net</th>
             <th class="num">Ft/GB</th>
-            <th class="num">Becsült költség</th>
+            <th class="num" id="cost-h">Becsült költség</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -136,7 +166,8 @@
     <ul>
       <li>Az adatok a szolgáltatók ÁSZF-jének díjszabási mellékleteiből származnak. Minden csomagnál fel van tüntetve a forrásdokumentum és a hatálybalépés dátuma.</li>
       <li>A díjak bruttó, havi listaárak, hűségidős kedvezmény, készülék- és akciós kedvezmény nélkül. A szolgáltatók évente inflációkövető díjkorrekciót alkalmaznak, ezért a tényleges számla eltérhet.</li>
-      <li>A becsült költség: havidíj + a kereten felüli percek a csomag percdíjával + kereten felüli SMS. Ha az adatkeret kevés, a csomag „nem fér bele” jelölést kap, mert a kereten túli adathasználatot a szolgáltatók általában lassítással vagy külön kiegészítővel kezelik, nem percdíjjal.</li>
+      <li>Időtávos költség: az első 12 hónap a mai (kedvezményes, ha bekapcsoltad) havidíjjal, utána a megadott éves díjemeléssel növelve. Új szerződésnél ehhez jön a belépési díj (Telekom 5000 Ft, One 10 000 Ft; a Yettel mobil díjszabása nem nevez meg ilyet). Lezárt csomagra nem lehet új szerződést kötni, ezért ott nincs belépési díj. A váltási kalkulátor a mostani csomagodnál sem számol belépési díjat.</li>
+      <li>A becsült havi költség: havidíj + a kereten felüli percek a csomag percdíjával + kereten felüli SMS. Ha az adatkeret kevés, a csomag „nem fér bele” jelölést kap, mert a kereten túli adathasználatot a szolgáltatók általában lassítással vagy külön kiegészítővel kezelik, nem percdíjjal.</li>
       <li>A Telekomnál a hang díjcsomag mellé kötelező adatcsomagot választani. A lista ezért az ÁSZF szerint megengedett hang + adat párosításokat mutatja, a két havidíj összegével.</li>
       <li>A Telekom „egység” keretei közösek a percekre és az SMS-ekre. A szolgáltatón belüli korlátlan hívásokat a „Perc” oszlop nem számolja, ezek a csomag megjegyzésében szerepelnek.</li>
       <li>Az eszköz csak a lakossági, havidíjas (utólag fizetett) mobilcsomagokat tartalmazza. A feltöltőkártyás (Domino, Tuti stb.), az üzleti és a flottás csomagok nincsenek benne.</li>

@@ -149,3 +149,15 @@ a.btn { text-decoration: none; display: inline-block; }
   #cmp-tbl th, #cmp-tbl td { min-width: 130px; }
   #cmp-tbl tbody th, #cmp-tbl .corner { min-width: 100px; }
 }
+
+/* ---------- beállítások, váltási kalkulátor */
+.settings-row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; margin-top: 12px; }
+.settings-row > label:not(.chk) { min-width: 140px; }
+.sw-current { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin: 14px 0; background: var(--bg); }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 16px; margin: 10px 0 0; }
+.kv dt { font-size: .78rem; color: var(--muted); }
+.kv dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.warn { margin: 10px 0 0; padding: 8px 10px; border-left: 3px solid var(--warn); background: var(--surface); color: var(--text); font-size: .9rem; }
+.up { color: var(--ok); font-size: .75rem; }
+.down { color: var(--bad); font-size: .75rem; }
+.sw-tbl .pkg .op { font-size: .8rem; margin-right: 4px; }
