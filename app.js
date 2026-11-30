@@ -46,7 +46,9 @@
   // ---------- számítás
   // Belépési díj új előfizetésnél (ÁSZF): Telekom 3/a 2. pont, One 2/A_1 tarifatáblák.
   // A Yettel mobil díjszabása nem nevez meg belépési díjat, ezért ismeretlen.
-  const ENTRY = { Yettel: null, Telekom: 5000, One: 10000 };
+  // One: a 10 000 Ft-os belépési díjat a 7. melléklet A.2.1. pontja szerinti, visszavonásig érvényes akció
+  // teljes egészében elengedi új havidíjas szerződésnél (ezt az NMHH ÁHK-kalkulátora is így számolja).
+  const ENTRY = { Yettel: null, Telekom: 5000, One: 0 };
 
   function usage() {
     const n = (id) => Math.max(0, parseFloat($(id).value) || 0);
