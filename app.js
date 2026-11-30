@@ -176,6 +176,9 @@
     $('#count').textContent = `(${rows.length} / ${packages.length})`;
     $('#cost-h').textContent = periodLabel(u).replace('Becsült ', '');
     $('#empty').hidden = rows.length > 0;
+    $('#empty').textContent = f.q
+      ? `Nincs „${$('#q').value.trim()}” nevű csomag a jelenlegi szűréssel. A lista csak a hatályos ÁSZF-ekben szereplő csomagokat tartalmazza; a megszűnt és más csomagra átvitt konstrukciók (pl. a régi Vodafone Red) már nincsenek bennük. Ellenőrizd a szolgáltató-, állapot- és típusszűrőket is.`
+      : 'Nincs a szűrésnek megfelelő csomag.';
   }
 
   // ---------- kiválasztás (tetszőleges számú csomag, a böngészőben megjegyezve)
@@ -250,7 +253,7 @@
       }
       html.push('</ul></details>');
     }
-    $('#pick-list').innerHTML = html.join('') || '<p class="muted">Nincs találat.</p>';
+    $('#pick-list').innerHTML = html.join('') || '<p class="muted">Nincs találat. Csak a hatályos ÁSZF-ekben szereplő csomagok kereshetők; a megszűnt konstrukciók (pl. a régi Vodafone Red) nincsenek benne.</p>';
   }
 
   // ---------- összehasonlító táblázat
