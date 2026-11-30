@@ -15,6 +15,7 @@
  *   minFee percdíj a kereten felül (Ft/perc), null = nincs adat
  *   sms    havidíjban foglalt SMS (U = korlátlan)
  *   smsFee SMS-díj a kereten felül (Ft/db)
+ *   prepaid true: feltöltőkártyás (előre fizetett); a havidíj a 30 naponta megújuló díj havira átszámolva
  *   aka    korábbi név (pl. Vodafone-korszak, 2025.01.01. előtt)
  *   note   fontos megjegyzés
  *   src    forrásdokumentum kulcsa (SOURCES), sec = fejezet a dokumentumban
@@ -334,7 +335,39 @@
     }
   }
 
-  const packages = [].concat(yettel, telekomCombos, telekomSingle, one);
+
+  // ---------------------------------------------------------------- Feltöltőkártyás (előre fizetett) csomagok
+  Object.assign(SOURCES, {
+    tk_dom: { title: 'Telekom Lakossági ÁSZF 3/a melléklet – Domino (feltöltőkártyás) – értékesíthető', date: '2026.11.01.', url: 'https://www.telekom.hu/rolunk/static/sw/file/lakossagi-aszf-3a-melleklet-dijak-mobil-Domino-ertekesitheto-20261101-rendes.pdf' },
+    y_1b: { title: 'Yettel ÁSZF 1/B. melléklet – Kártyás díjszabás', date: '2026.12.04.', url: 'https://www.yettel.hu/letoltes/final-aszf-1b-20261204.pdf' }
+  });
+  // A „30 naponta” megújuló díjakat havira számoljuk át (egy hónap átlagosan 30,4 nap).
+  const M30 = 365 / 12 / 30;
+  const PP = (o) => Object.assign({ cat: 'hang', st: 'e', prepaid: true, units: false, sms: 0, alt: null, eu: null }, o, { fee: Math.round(o.fee * 100) / 100 });
+  const prepaid = [
+    // Telekom Domino
+    PP({ op: 'Telekom', src: 'tk_dom', sec: '2.1.1', name: 'Telekom Domino Fix (percdíjas)', fee: 0, data: 0, min: 0, minFee: 29, smsFee: 29, note: 'Havidíj nélkül; netet csak bővítővel lehet használni' }),
+    PP({ op: 'Telekom', src: 'tk_dom', sec: '2.1.1 + 2.2.2.3', name: 'Telekom Domino Fix + Net 1,5 GB megújuló', fee: 1290 * M30, data: 1.5, eu: 1.5, min: 0, minFee: 29, smsFee: 29, note: '1290 Ft / 30 nap' }),
+    PP({ op: 'Telekom', src: 'tk_dom', sec: '2.1.1 + 2.2.2.3', name: 'Telekom Domino Fix + Net 5 GB megújuló', fee: 2390 * M30, data: 5, eu: 5, min: 0, minFee: 29, smsFee: 29, note: '2390 Ft / 30 nap' }),
+    PP({ op: 'Telekom', src: 'tk_dom', sec: '2.1.1 + 2.2.2.3', name: 'Telekom Domino Fix + Korlátlan net 30 napra', fee: 10900 * M30, data: U, eu: 45, min: 0, minFee: 29, smsFee: 29, note: '10 900 Ft / 30 nap' }),
+    PP({ op: 'Telekom', src: 'tk_dom', sec: '2.1.1', name: 'Telekom Domino First', fee: 1990 * M30, data: 3, min: 50, minFee: 37, smsFee: 25, note: '1990 Ft / 30 nap; megújuló 3 GB és 50 perc' }),
+    PP({ op: 'Telekom', src: 'tk_dom', sec: '2.1.1', name: 'Telekom Domino Next', fee: 6490 * M30, data: 10, min: 50, minFee: 37, smsFee: 25, note: '6490 Ft / 30 nap; megújuló 10 GB és 50 perc' }),
+    // One Tuti
+    PP({ op: 'One', src: 'one_e', sec: 'B.1.1.2', name: 'One Tuti Feltöltőkártya (percdíjas)', fee: 0, data: 0.1, min: 0, minFee: 19, smsFee: 25, note: 'Havidíj nélkül; havonta 100 MB net' }),
+    PP({ op: 'One', src: 'one_e', sec: 'B.1.1.2 + B.1.3.5', name: 'One Tuti + 1,5 GB megújuló adat', fee: 990 * M30, data: 1.6, min: 0, minFee: 19, smsFee: 25, note: '990 Ft / 30 nap (+ havi 100 MB)' }),
+    PP({ op: 'One', src: 'one_e', sec: 'B.1.1.2 + B.1.3.5', name: 'One Tuti + 5 GB megújuló adat', fee: 2290 * M30, data: 5.1, min: 0, minFee: 19, smsFee: 25, note: '2290 Ft / 30 nap (+ havi 100 MB)' }),
+    PP({ op: 'One', src: 'one_e', sec: 'B.1.1.2 + B.1.3.2', name: 'One Tuti + 12×1 GB adat (éves)', fee: 5690 / 12, data: 1.1, min: 0, minFee: 19, smsFee: 25, note: '5690 Ft egyszer, 12 × 30 napra előre fizetve' }),
+    PP({ op: 'One', src: 'one_e', sec: 'B.1.1.2 + B.1.3.3', name: 'One Tuti + korlátlan hívás 30 napra', fee: 4990 * M30, data: 0.1, min: U, minFee: 0, smsFee: 25, note: '4990 Ft / 30 nap' }),
+    PP({ op: 'One', src: 'one_e', sec: 'B.1.1.2 + B.1.3.3 + B.1.3.5', name: 'One Tuti + korlátlan hívás + 5 GB megújuló', fee: (4990 + 2290) * M30, data: 5.1, min: U, minFee: 0, smsFee: 25, note: '(4990 + 2290) Ft / 30 nap' }),
+    // Yettel kártyás
+    PP({ op: 'Yettel', src: 'y_1b', sec: '1.1', name: 'Yettel Feltöltőkártya (percdíjas)', fee: 0, data: 0, min: 0, minFee: 30, smsFee: 30, note: 'Havidíj nélkül' }),
+    PP({ op: 'Yettel', src: 'y_1b', sec: '1.1 + 3.1.2', name: 'Yettel Feltöltőkártya + 1 GB megújuló', fee: 1500 * M30, data: 1, min: 0, minFee: 30, smsFee: 30, note: '1500 Ft / 30 nap' }),
+    PP({ op: 'Yettel', src: 'y_1b', sec: '1.1 + 3.1.2', name: 'Yettel Feltöltőkártya + 3 GB megújuló', fee: 3125 * M30, data: 3, min: 0, minFee: 30, smsFee: 30, note: '3125 Ft / 30 nap' }),
+    PP({ op: 'Yettel', src: 'y_1b', sec: '1.1 + 3.1.2', name: 'Yettel Feltöltőkártya + 10 GB megújuló', fee: 6250 * M30, data: 10, min: 0, minFee: 30, smsFee: 30, note: '6250 Ft / 30 nap' }),
+    PP({ op: 'Yettel', src: 'y_1b', sec: '1.2 + 4.13', name: 'Yettel Kártyás Online', fee: 1990 * M30, data: 5, min: 60, minFee: 30, smsFee: 30, note: '1990 Ft / 30 nap; megújuló 5 GB és 60 perc; csak online köthető' })
+  ];
+
+  const packages = [].concat(yettel, telekomCombos, telekomSingle, one, prepaid);
   // onnet: a saját hálózaton belüli hívás korlátlan (a perckereten felül)
   const ONNET = /(One-hálózaton belül korlátlan|Telekom mobil( és otthoni)? irányba korlátlan)/;
   packages.forEach((p) => { if (p.min !== U && ONNET.test(p.note || '')) p.onnet = true; });

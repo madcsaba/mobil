@@ -144,7 +144,7 @@
     return {
       ops: vals('op'),
       st: vals('st').map((s) => (s === 'ertekesitheto' ? 'e' : 'l')),
-      cat: vals('cat').map((c) => (c === 'mobilinternet' ? 'net' : 'hang')),
+      cat: vals('cat').map((c) => (c === 'mobilinternet' ? 'net' : c === 'feltolto' ? 'feltolto' : 'hang')),
       q: $('#q').value.trim().toLowerCase(),
       sort: $('#sort').value,
       fits: $('#fits').checked
@@ -166,7 +166,7 @@
     const f = filters();
     const u = usage();
     let rows = packages
-      .filter((p) => f.ops.includes(p.op) && f.st.includes(p.st) && f.cat.includes(p.cat))
+      .filter((p) => f.ops.includes(p.op) && f.st.includes(p.st) && f.cat.includes(p.prepaid ? 'feltolto' : p.cat))
       .filter((p) => matches(p, f.q))
       .map((p) => ({ p, ev: evaluate(p, u) }));
     if (f.fits) rows = rows.filter((r) => r.ev.fits);
@@ -196,7 +196,7 @@
       return `<details class="pkg-item op-line-${p.op}${p.id === bestId ? ' is-best' : ''}" data-pid="${p.id}">
         <summary>
           <span class="pkg-dot op-${p.op}" aria-hidden="true"></span>
-          <span class="pkg-title">${esc(p.name)}${p.st === 'l' ? ' <span class="badge lezart">lezárt</span>' : ''}${p.id === bestId ? ' <span class="badge ertekesitheto">neked a legolcsóbb</span>' : ''}${p.aka ? `<small class="aka">korábban: ${esc(p.aka)}</small>` : ''}</span>
+          <span class="pkg-title">${esc(p.name)}${p.prepaid ? ' <span class="badge kartyas">kártyás</span>' : ''}${p.st === 'l' ? ' <span class="badge lezart">lezárt</span>' : ''}${p.id === bestId ? ' <span class="badge ertekesitheto">neked a legolcsóbb</span>' : ''}${p.aka ? `<small class="aka">korábban: ${esc(p.aka)}</small>` : ''}</span>
           <span class="pkg-cost"><span class="${costCls}">${costTxt}</span>${ev.fits ? '' : '<small class="cost-bad">nem fér bele</small>'}</span>
           <span class="chev" aria-hidden="true"></span>
         </summary>

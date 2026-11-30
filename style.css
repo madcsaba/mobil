@@ -523,3 +523,4 @@ input[value="One"] { accent-color: var(--one); }
 .footer-report a { color: var(--amber); font-weight: 600; }
 .nmhh-link { font-size: .8rem; font-weight: 600; color: var(--teal); text-decoration: none; white-space: nowrap; }
 .nmhh-link:hover { text-decoration: underline; }
+.badge.kartyas { color: var(--teal); background: #e6f7f5; }

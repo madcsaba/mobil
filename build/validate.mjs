@@ -28,7 +28,7 @@ export function validate(T) {
     if (!OPS.includes(p.op)) e.push(`${id}: ismeretlen szolgáltató (${p.op})`);
     if (!['e', 'l'].includes(p.st)) e.push(`${id}: állapot csak 'e' vagy 'l' lehet`);
     if (!['hang', 'net'].includes(p.cat)) e.push(`${id}: típus csak 'hang' vagy 'net' lehet`);
-    if (!(typeof p.fee === 'number' && p.fee > 0 && p.fee < 100000)) e.push(`${id}: hibás havidíj (${p.fee})`);
+    if (!(typeof p.fee === 'number' && (p.fee > 0 || (p.prepaid && p.fee === 0)) && p.fee < 100000)) e.push(`${id}: hibás havidíj (${p.fee})`);
     if (p.alt != null && !(p.alt > 0 && p.alt <= p.fee)) e.push(`${id}: a kedvezményes díj nem lehet nagyobb a havidíjnál (${p.alt} > ${p.fee})`);
     if (!isAmount(p.data)) e.push(`${id}: hibás adatkeret (${p.data})`);
     if (p.eu != null && !isAmount(p.eu)) e.push(`${id}: hibás EU-keret (${p.eu})`);
