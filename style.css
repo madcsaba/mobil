@@ -415,3 +415,103 @@ details.more > .row { margin-top: 12px; }
 .guide-rights ul { margin: 0 0 10px; padding-left: 18px; font-size: .9rem; }
 .guide-rights li + li { margin-top: 4px; }
 .guide-rights p { margin: 0; font-size: .82rem; }
+
+/* ===================== Színesebb réteg ===================== */
+:root {
+  --violet: #7c3aed;
+  --pink: #db2777;
+  --amber: #d97706;
+  --teal: #0d9488;
+  --sky: #0284c7;
+  --grad-main: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%);
+  --grad-warm: linear-gradient(135deg, #f59e0b, #db2777);
+  --grad-cool: linear-gradient(135deg, #0ea5e9, #4f46e5);
+  --grad-fresh: linear-gradient(135deg, #10b981, #0ea5e9);
+}
+
+/* fejléc: színes, lágy háttérfoltok */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(600px 300px at 8% 0%, rgba(124, 58, 237, .16), transparent 70%),
+    radial-gradient(520px 280px at 92% 10%, rgba(219, 39, 119, .14), transparent 70%),
+    radial-gradient(560px 300px at 60% 100%, rgba(14, 165, 233, .14), transparent 70%),
+    linear-gradient(180deg, #f7f5ff, var(--bg));
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 22px;
+}
+.brand-mark { background: var(--grad-main); box-shadow: 0 8px 20px rgba(124, 58, 237, .35); }
+.hero-title {
+  background: linear-gradient(90deg, #1e1b4b 0%, #4338ca 45%, #be185d 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-lead strong { color: var(--violet); }
+
+/* gombok */
+.btn { background: var(--grad-main); border-color: transparent; }
+.btn:hover { background: var(--grad-main); filter: brightness(1.07); box-shadow: 0 6px 18px rgba(124, 58, 237, .3); }
+.btn.ghost { background: var(--surface); border-color: #d9d3fb; color: var(--violet); filter: none; }
+.btn.ghost:hover { background: #f5f3ff; box-shadow: none; }
+
+/* lépések: lépésenként más szín */
+.steps li { border-top: 3px solid transparent; }
+.steps li:nth-child(1) { border-top-color: #6366f1; }
+.steps li:nth-child(2) { border-top-color: #db2777; }
+.steps li:nth-child(3) { border-top-color: #0ea5e9; }
+.steps li:nth-child(1) .step-n { background: var(--grad-cool); color: #fff; }
+.steps li:nth-child(2) .step-n { background: var(--grad-warm); color: #fff; }
+.steps li:nth-child(3) .step-n { background: var(--grad-fresh); color: #fff; }
+
+/* panelcímek színes jelölővel */
+.panel h2::before, .listhead h2::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+  background: var(--grad-main); margin-right: 9px; vertical-align: 1px;
+}
+#settings { border-top: 3px solid #6366f1; }
+.filters { border-top: 3px solid #db2777; }
+
+/* fülek: kiválasztott fül színes */
+.tabs { background: #ece9fb; }
+.tab[aria-selected="true"] { background: var(--grad-main); color: #fff; box-shadow: 0 4px 12px rgba(124, 58, 237, .3); }
+.tab[aria-selected="true"] .pill { background: #fff; color: var(--violet); }
+#tab-sw:not([aria-selected="true"]) { color: #b45309; }
+#tab-hh:not([aria-selected="true"]) { color: #0f766e; }
+#tab-guide:not([aria-selected="true"]) { color: #be185d; }
+
+/* szűrő-chipek: szolgáltató színe */
+fieldset label:has(input[value="Yettel"]:checked) { background: var(--yettel-soft); border-color: #dbe6a3; }
+fieldset label:has(input[value="Telekom"]:checked) { background: var(--telekom-soft); border-color: #f7bfdc; }
+fieldset label:has(input[value="One"]:checked) { background: var(--one-soft); border-color: #bcd6f7; }
+input[value="Yettel"] { accent-color: var(--yettel); }
+input[value="Telekom"] { accent-color: var(--telekom); }
+input[value="One"] { accent-color: var(--one); }
+
+/* csomagsorok: szolgáltatói színcsík bal oldalon */
+.pkg-item { border-left-width: 4px; }
+.pkg-item.op-line-Yettel { border-left-color: #a3b519; }
+.pkg-item.op-line-Telekom { border-left-color: var(--telekom); }
+.pkg-item.op-line-One { border-left-color: var(--one); }
+.pkg-item.is-best { background: linear-gradient(90deg, var(--ok-soft), var(--surface) 60%); }
+.pkg-item[open] .chev { background: var(--accent-soft); }
+
+/* háztartás-kártyák: színes felső sáv */
+.hh-card { border-top: 4px solid var(--border-strong); }
+.hh-card:has(header .op-Yettel) { border-top-color: #a3b519; }
+.hh-card:has(header .op-Telekom) { border-top-color: var(--telekom); }
+.hh-card:has(header .op-One) { border-top-color: var(--one); }
+.hh-card:has(header .op-Vegyes) { border-top-color: var(--violet); }
+.hh-card.is-best .hh-price strong { background: var(--grad-fresh); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* kalkulátor és útmutató */
+.sw-current { background: linear-gradient(135deg, #eef0ff, #fdf2f8); border-color: #ddd6fe; }
+.guide-steps > li:nth-child(6n+1)::before { background: #6366f1; }
+.guide-steps > li:nth-child(6n+2)::before { background: #db2777; }
+.guide-steps > li:nth-child(6n+3)::before { background: #d97706; }
+.guide-steps > li:nth-child(6n+4)::before { background: #0d9488; }
+.guide-steps > li:nth-child(6n+5)::before { background: #0284c7; }
+.guide-steps > li:nth-child(6n+6)::before { background: #7c3aed; }
+.guide-rights { background: linear-gradient(135deg, #eef2ff, #fdf2f8); }
+
+/* lábléc */
+.site-footer { background: linear-gradient(180deg, var(--surface), #f7f5ff); }
