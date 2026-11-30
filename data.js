@@ -337,5 +337,70 @@
   const packages = [].concat(yettel, telekomCombos, telekomSingle, one);
   packages.forEach((p, i) => { p.id = 'p' + i; });
 
-  window.TARIFA = { SOURCES, FEE_LABEL, packages, U, builtAt: '2026-11-30' };
+
+  // ---------------------------------------------------------------- Otthoni internet és TV (forgalmazott csomagok)
+  Object.assign(SOURCES, {
+    tk_3c: { title: 'Telekom Lakossági ÁSZF 3/c melléklet – vezetékes internet – értékesíthető', date: '2026.10.01.', url: 'https://www.telekom.hu/rolunk/static/sw/file/lakossagi-aszf-3c-melleklet-dijak-vezetekes-internet-ertekesitheto-20261001-rendes.pdf' },
+    tk_3d: { title: 'Telekom Lakossági ÁSZF 3/d melléklet – TV – értékesíthető', date: '2026.11.01.', url: 'https://www.telekom.hu/rolunk/static/sw/file/lakossagi-aszf-3d-melleklet-dijak-tv-ertekesitheto-20261101-rendes.pdf' },
+    tk_6: { title: 'Telekom Lakossági ÁSZF 6. melléklet – közös kedvezmények (Magenta 1)', date: '2026.10.01.', url: 'https://www.telekom.hu/rolunk/static/sw/file/lakossagi-aszf-6-igenyelheto-melleklet-kozos-kedvezmenyek-20261001-uj.pdf' },
+    one_2b: { title: 'One Lakossági ÁSZF 2/B_1. melléklet – helyhez kötött díjszabás', date: '2026.12.01.', url: 'https://multimedia.one.hu/pdf/one/aszf/20210630Utan/lakossagi/2026/2026-12-01/ASZF_2B_1_helyhez_muholdas_melleklet_hatalyos_20261201.pdf' },
+    one_7: { title: 'One Lakossági ÁSZF 7. melléklet – Akciók (sávos kedvezmény)', date: '2026.12.01.', url: 'https://multimedia.one.hu/pdf/one/aszf/20210630Utan/lakossagi/2026/2026-12-01/ASZF_7_melleklet_hatalyos_20261201.pdf' },
+    y_1d: { title: 'Yettel ÁSZF 1/D. melléklet – vezetékes internet', date: '2026.10.21.', url: 'https://www.yettel.hu/letoltes/final-aszf-1d-20261021.pdf' },
+    y_8m: { title: 'Yettel ÁSZF 8. melléklet – Yettel TV', date: '2026.10.21.', url: 'https://www.yettel.hu/letoltes/final-aszf-8m-20261021.pdf' },
+    y_4m: { title: 'Yettel ÁSZF 4. melléklet – Akciók (Yettel Full)', date: '2026.11.30.', url: 'https://www.yettel.hu/letoltes/final-aszf-4m-20261130.pdf' }
+  });
+
+  // kind: 'net' otthoni internet | 'tv' televízió
+  // speed: max. letöltés Mbit/s; tech: 'vezetékes' | 'mobil' (mobilhálózaton nyújtott otthoni net)
+  // level: TV-szint 1 = alap, 2 = közepes, 3 = bő (a csatornakínálat szolgáltatónként eltér)
+  // full: a Yettel Full havidíj-kedvezményre jogosult tarifa; entry: egyszeri belépési / telepítési díj
+  const HOME = [
+    { op: 'Telekom', kind: 'net', name: 'Telekom Net Plusz 202603', fee: 6110, alt: null, speed: null, tech: 'vezetékes', entry: 5100, src: 'tk_3c', sec: '4.1', note: 'Alapsebesség; a sebesség a címtől függ' },
+    { op: 'Telekom', kind: 'net', name: 'Telekom Net 250 202603', fee: 6385, alt: null, speed: 250, tech: 'vezetékes', entry: 5100, src: 'tk_3c', sec: '4.1' },
+    { op: 'Telekom', kind: 'net', name: 'Telekom Net 500 202603', fee: 7895, alt: null, speed: 500, tech: 'vezetékes', entry: 5100, src: 'tk_3c', sec: '4.1' },
+    { op: 'Telekom', kind: 'net', name: 'Telekom Net 1000 202603', fee: 8560, alt: null, speed: 1000, tech: 'vezetékes', entry: 5100, src: 'tk_3c', sec: '4.1' },
+    { op: 'Telekom', kind: 'net', name: 'Telekom Gigaerős Optika Net 2000 202603', fee: 9885, alt: null, speed: 2000, tech: 'vezetékes', entry: 5100, src: 'tk_3c', sec: '4.1', note: 'Csak optikai hálózaton' },
+    { op: 'Telekom', kind: 'tv', name: 'Telekom TV S 202603', fee: 4690, alt: null, level: 1, src: 'tk_3d', sec: '2.3' },
+    { op: 'Telekom', kind: 'tv', name: 'Telekom TV M 202603', fee: 7130, alt: null, level: 2, src: 'tk_3d', sec: '2.3' },
+    { op: 'Telekom', kind: 'tv', name: 'Telekom TV L 202603', fee: 8150, alt: null, level: 3, src: 'tk_3d', sec: '2.3' },
+
+    { op: 'One', kind: 'net', name: 'One Net 250 (2026)', fee: 8990, alt: 7990, speed: 250, tech: 'vezetékes', entry: null, src: 'one_2b', sec: 'B.1.1.8 / G.1.1.1' },
+    { op: 'One', kind: 'net', name: 'One Net 500 (2026)', fee: 9490, alt: 8490, speed: 500, tech: 'vezetékes', entry: null, src: 'one_2b', sec: 'B.1.1.9 / G.1.1.2' },
+    { op: 'One', kind: 'net', name: 'One Optika Gigabit Net (2026)', fee: 9990, alt: 8990, speed: 1000, tech: 'vezetékes', entry: null, src: 'one_2b', sec: 'G.1.1.3', note: 'Optikai (GPON) hálózaton' },
+    { op: 'One', kind: 'tv', name: 'One TV Basic (2026)', fee: 6490, alt: 5490, level: 1, src: 'one_2b', sec: 'A.1.1.2' },
+    { op: 'One', kind: 'tv', name: 'One TV Medium (2026)', fee: 6990, alt: 5990, level: 2, src: 'one_2b', sec: 'A.1.1.3' },
+    { op: 'One', kind: 'tv', name: 'One TV Family (2026)', fee: 7990, alt: 6990, level: 3, src: 'one_2b', sec: 'A.1.1.4' },
+
+    { op: 'Yettel', kind: 'net', name: 'Yettel OtthonNet M', fee: 12490, alt: 11490, speed: 50, tech: 'mobil', entry: 5000, full: true, src: 'yettel', sec: 'II.7.3', note: 'Mobilhálózaton; egyes címeken 2000 Ft-tal olcsóbb' },
+    { op: 'Yettel', kind: 'net', name: 'Yettel OtthonNet L', fee: 12490, alt: 11490, speed: 300, tech: 'mobil', entry: 5000, full: true, src: 'yettel', sec: 'II.7.4', note: 'Mobilhálózaton; egyes címeken 2000 Ft-tal olcsóbb' },
+    { op: 'Yettel', kind: 'net', name: 'Yettel HiperNet M', fee: 9490, alt: 8490, speed: 500, tech: 'vezetékes', entry: 15000, full: true, src: 'y_1d', sec: '2.1', note: 'Csak a Yettel optikai lefedettségén' },
+    { op: 'Yettel', kind: 'net', name: 'Yettel HiperNet L', fee: 10490, alt: 9490, speed: 1000, tech: 'vezetékes', entry: 15000, full: true, src: 'y_1d', sec: '2.2', note: 'Csak a Yettel optikai lefedettségén' },
+    { op: 'Yettel', kind: 'tv', name: 'Yettel TV Basic', fee: 4500, alt: null, level: 1, src: 'y_8m', sec: '2.1', note: 'Internetalapú TV (OTT)' },
+    { op: 'Yettel', kind: 'tv', name: 'Yettel TV Plus', fee: 6500, alt: null, level: 2, src: 'y_8m', sec: '2.1', note: 'Internetalapú TV (OTT); a Yettel legbővebb csomagja' }
+  ];
+
+  // Csomagkedvezmény-szabályok új szerződésre (2026.11.30.)
+  const BUNDLE = {
+    Yettel: {
+      name: 'Yettel Full',
+      src: 'y_4m', sec: '3.14',
+      // mobil tarifák, amelyek beleszámítanak és kedvezményt kapnak
+      eligible: ['Yettel Prime XS 2026', 'Yettel Prime S 2026', 'Yettel Prime M 2026', 'Yettel Prime L 2026', 'Yettel Prime XXL 2026'],
+      tiers: [[4, 0.30], [3, 0.20], [2, 0.15]],
+      tv: 0.15,
+      note: '2 Prime/OtthonNet/HiperNet előfizetés: 15%, 3: 20%, 4 vagy több: 30% a havidíjból; TV: 15%. Csak azonos számlaküldési címnél, különben legfeljebb 15%.'
+    },
+    Telekom: {
+      name: 'Magenta 1',
+      src: 'tk_6', sec: '1.3',
+      note: 'A 2026.03.12. után értékesített csomagokra nincs havidíj-kedvezmény; a Családi mobil opció díjmentes.'
+    },
+    One: {
+      name: 'Lakossági sávos kedvezmény',
+      src: 'one_7', sec: 'A.2.20',
+      note: 'A forgalmazott Tarifa csomagok és a 2025.11.14. után bevezetett otthoni csomagok nem jogosultak, így új szerződésnél nincs csomagkedvezmény.'
+    }
+  };
+
+  window.TARIFA = { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, U, builtAt: '2026-11-30' };
 })();

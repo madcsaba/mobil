@@ -276,3 +276,34 @@ td.op::before { content: ""; display: inline-block; width: 8px; height: 8px; bor
 }
 .pkg small.aka, .pick-name small.aka { display: block; color: var(--one); font-weight: 500; font-size: .76rem; margin-top: 2px; }
 .pick-name small.aka { font-size: .74rem; }
+
+/* ---------- háztartás-kalkulátor */
+.hh-members { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.hh-member { display: grid; grid-template-columns: 28px repeat(3, minmax(0, 1fr)) 30px; gap: 10px; align-items: end; }
+.hh-member .rm { position: static; margin-bottom: 6px; }
+.hh-member .rm:disabled { opacity: .35; cursor: default; }
+.hh-idx { font: 700 1rem var(--font-display); color: var(--faint); padding-bottom: 9px; }
+.hh-tip { margin: 12px 0 0; }
+.hh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 14px; }
+.hh-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.hh-card.is-best { border-color: #9fdcc2; box-shadow: 0 0 0 3px var(--ok-soft), var(--shadow); }
+.hh-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hh-card header .op { padding: 3px 10px; border-radius: 999px; font-size: .8rem; }
+.hh-card header .op-Yettel { background: var(--yettel-soft); }
+.hh-card header .op-Telekom { background: var(--telekom-soft); }
+.hh-card header .op-One { background: var(--one-soft); }
+.hh-card header .op-Vegyes { background: var(--accent-soft); color: var(--accent); }
+.hh-price { display: flex; align-items: baseline; gap: 6px; }
+.hh-price strong { font: 800 1.7rem var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.hh-price span { color: var(--muted); }
+.hh-sub, .hh-save { margin: 0; font-size: .85rem; }
+.hh-lines { list-style: none; margin: 4px 0 0; padding: 0; border-top: 1px solid var(--border); }
+.hh-lines li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: .86rem; }
+.hh-lines li > span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.hh-lines li .op { font-size: .74rem; }
+.hh-lines li.disc { color: var(--ok); }
+.hh-note { margin: 4px 0 0; font-size: .78rem; color: var(--muted); }
+.muted-card { opacity: .75; }
+@media (max-width: 560px) {
+  .hh-member { grid-template-columns: 22px repeat(3, minmax(0, 1fr)) 28px; gap: 6px; }
+}

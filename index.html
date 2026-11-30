@@ -57,7 +57,41 @@
     <a href="#lista" id="tab-lista" role="tab" class="tab">Csomaglista</a>
     <a href="#osszehasonlitas" id="tab-cmp" role="tab" class="tab">Összehasonlítás <span id="tab-count" class="pill">0</span></a>
     <a href="#valtas" id="tab-sw" role="tab" class="tab">Mennyit spórolnék?</a>
+    <a href="#haztartas" id="tab-hh" role="tab" class="tab">Háztartás: mobil + net + TV</a>
   </nav>
+
+  <div id="view-hh" role="tabpanel" aria-labelledby="tab-hh" hidden>
+    <section class="panel" aria-labelledby="hh-h">
+      <h2 id="hh-h">Háztartás-kalkulátor</h2>
+      <p class="hint">Add meg a háztartás mobilosait és az otthoni igényeket. Az oldal mindhárom szolgáltatónál összeállítja a legolcsóbb megfelelő csomagot az új szerződésre érvényes csomagkedvezményekkel, valamint egy vegyes változatot is. A fenti időtáv, díjemelés és kedvezménykapcsolók itt is érvényesek.</p>
+      <div id="hh-members" class="hh-members"></div>
+      <button id="hh-add" class="btn ghost" type="button">+ Mobilos hozzáadása</button>
+      <div class="settings-row">
+        <label>Otthoni internet
+          <select id="hh-net">
+            <option value="none">Nem kell</option>
+            <option value="any">Bármilyen</option>
+            <option value="250" selected>Legalább 250 Mbit/s</option>
+            <option value="500">Legalább 500 Mbit/s</option>
+            <option value="1000">Legalább 1000 Mbit/s</option>
+          </select>
+        </label>
+        <label>TV
+          <select id="hh-tv">
+            <option value="0">Nem kell</option>
+            <option value="1" selected>Alapcsomag</option>
+            <option value="2">Közepes csomag</option>
+            <option value="3">Bő csomag</option>
+          </select>
+        </label>
+        <label class="chk"><input type="checkbox" id="hh-mobilnet" checked> Mobilhálózati otthoni net is jó</label>
+        <label>Most összesen ennyit fizetek havonta (Ft)<input type="number" id="hh-cur" min="0" step="100" placeholder="pl. 24 990"></label>
+      </div>
+      <p class="hint hh-tip">Tipp: a mostani havi összeget a számládról írd be, a régi csomagkedvezményeiddel együtt. Ha régi Telekom- vagy One-ügyfélként 20–50%-os csomagkedvezményt kapsz, azt egy új szerződésnél elveszítheted, mert az új csomagokra ma már nem jár.</p>
+    </section>
+    <div id="hh-result" class="hh-grid"></div>
+    <p class="hint">A TV-csomagok szintjei (alap, közepes, bő) szolgáltatónként eltérő csatornakínálatot jelentenek. Az otthoni internet elérhetősége és sebessége a címtől függ. A Yettel OtthonNet mobilhálózaton működik, a HiperNet csak a Yettel optikai lefedettségén érhető el.</p>
+  </div>
 
   <div id="view-sw" role="tabpanel" aria-labelledby="tab-sw" hidden>
     <section class="panel" aria-labelledby="sw-h">

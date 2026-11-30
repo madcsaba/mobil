@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const { SOURCES, FEE_LABEL, packages, U } = window.TARIFA;
+  const { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, U } = window.TARIFA;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
@@ -220,19 +220,21 @@
 
   // ---------- nézetek
   let view = 'lista';
-  const VIEWS = { '#osszehasonlitas': 'cmp', '#valtas': 'sw' };
+  const VIEWS = { '#osszehasonlitas': 'cmp', '#valtas': 'sw', '#haztartas': 'hh' };
   function route() {
     view = VIEWS[location.hash] || 'lista';
     $('#view-lista').hidden = view !== 'lista';
     $('#view-cmp').hidden = view !== 'cmp';
     $('#view-sw').hidden = view !== 'sw';
+    $('#view-hh').hidden = view !== 'hh';
+    $('#tab-hh').setAttribute('aria-selected', String(view === 'hh'));
     $('#tab-lista').setAttribute('aria-selected', String(view === 'lista'));
     $('#tab-cmp').setAttribute('aria-selected', String(view === 'cmp'));
     $('#tab-sw').setAttribute('aria-selected', String(view === 'sw'));
     refresh();
   }
   function refresh() {
-    if (view === 'cmp') { renderPicker(); renderCompare(); } else if (view === 'sw') renderSwitch(); else render();
+    if (view === 'cmp') { renderPicker(); renderCompare(); } else if (view === 'sw') renderSwitch(); else if (view === 'hh') renderHH(); else render();
   }
 
   // ---------- választólista az összehasonlító lapon
@@ -403,6 +405,178 @@
     box.innerHTML = html.join('');
   }
 
+  // ---------- háztartás-kalkulátor
+  const HH_KEY = 'mobiltarifa.household.v1';
+  let members = [{ data: 10, min: 200, sms: 20 }, { data: 5, min: 100, sms: 10 }];
+  function loadHH() {
+    try {
+      const o = JSON.parse(localStorage.getItem(HH_KEY) || 'null');
+      if (o && Array.isArray(o.members) && o.members.length) members = o.members;
+      if (o) ['hh-net', 'hh-tv', 'hh-cur'].forEach((id) => { if (o[id] != null) $('#' + id).value = o[id]; });
+      if (o && o['hh-mobilnet'] != null) $('#hh-mobilnet').checked = !!o['hh-mobilnet'];
+    } catch (e) { /* nem kötelező */ }
+  }
+  function saveHH() {
+    try {
+      localStorage.setItem(HH_KEY, JSON.stringify({
+        members, 'hh-net': $('#hh-net').value, 'hh-tv': $('#hh-tv').value, 'hh-cur': $('#hh-cur').value, 'hh-mobilnet': $('#hh-mobilnet').checked
+      }));
+    } catch (e) { /* nem kötelező */ }
+  }
+  function renderMembers() {
+    $('#hh-members').innerHTML = members.map((m, i) => `
+      <div class="hh-member" data-i="${i}">
+        <span class="hh-idx">${i + 1}.</span>
+        <label>Net (GB)<input type="number" min="0" step="0.5" data-k="data" value="${m.data}"></label>
+        <label>Hívás (perc)<input type="number" min="0" step="10" data-k="min" value="${m.min}"></label>
+        <label>SMS (db)<input type="number" min="0" step="5" data-k="sms" value="${m.sms}"></label>
+        <button type="button" class="rm" data-del="${i}" aria-label="${i + 1}. mobilos törlése" title="Törlés" ${members.length < 2 ? 'disabled' : ''}>×</button>
+      </div>`).join('');
+  }
+
+  const HH_OPS = ['Yettel', 'Telekom', 'One'];
+  const netNeed = () => $('#hh-net').value; // none | any | 250 | 500 | 1000
+  const tvNeed = () => parseInt($('#hh-tv').value, 10) || 0;
+
+  // egy tag legolcsóbb megfelelő mobilcsomagja (filter: opcionális szűrő)
+  function bestMobile(op, m, u, filter) {
+    const mu = Object.assign({}, u, { data: m.data, min: m.min, sms: m.sms, eu: 0 });
+    let best = null;
+    for (const p of packages) {
+      if (p.op !== op || p.st !== 'e' || p.cat !== 'hang') continue;
+      if (filter && !filter(p)) continue;
+      const ev = evaluate(p, mu);
+      if (!ev.fits || ev.monthly == null) continue;
+      if (!best || ev.monthly < best.ev.monthly) best = { p, ev };
+    }
+    return best;
+  }
+  function homeOptions(op, kind, u) {
+    const need = kind === 'net' ? netNeed() : tvNeed();
+    let list = HOME.filter((h) => h.op === op && h.kind === kind);
+    if (kind === 'net') {
+      if (need === 'none') return [null];
+      if (!$('#hh-mobilnet').checked) list = list.filter((h) => h.tech !== 'mobil');
+      if (need !== 'any') list = list.filter((h) => h.speed != null && h.speed >= +need);
+      return list.length ? list : [];
+    }
+    if (!need) return [null];
+    const ok = list.filter((h) => h.level >= need);
+    if (ok.length) return ok;
+    // ha nincs ilyen szintű csomag, a legbővebb elérhetőt ajánljuk (jelölve)
+    const top = list.sort((a, b) => b.level - a.level)[0];
+    return top ? [Object.assign({ lower: true }, top)] : [];
+  }
+  const homeFee = (h, u) => (h ? (u.disc[h.op] && h.alt != null ? h.alt : h.fee) : 0);
+
+  function bestOffer(op, u) {
+    const B = BUNDLE[op];
+    const choices = members.map((m) => {
+      const any = bestMobile(op, m, u);
+      const opts = any ? [any] : [];
+      if (B.eligible) {
+        const el = bestMobile(op, m, u, (p) => B.eligible.includes(p.name));
+        if (el && (!any || el.p.id !== any.p.id)) opts.push(el);
+      }
+      return opts;
+    });
+    if (choices.some((c) => !c.length)) return { op, missing: 'mobil' };
+    const nets = homeOptions(op, 'net', u);
+    const tvs = homeOptions(op, 'tv', u);
+    if (!nets.length) return { op, missing: 'net' };
+    if (!tvs.length) return { op, missing: 'tv' };
+
+    let best = null;
+    const idx = members.map(() => 0);
+    const total = choices.reduce((n, c) => n * c.length, 1);
+    for (let k = 0; k < total; k++) {
+      let r = k;
+      for (let i = 0; i < choices.length; i++) { idx[i] = r % choices[i].length; r = Math.floor(r / choices[i].length); }
+      const mob = idx.map((j, i) => choices[i][j]);
+      for (const net of nets) {
+        for (const tv of tvs) {
+          const netF = homeFee(net, u);
+          const tvF = homeFee(tv, u);
+          let gross = mob.reduce((s, x) => s + x.ev.monthly, 0) + netF + tvF;
+          let disc = 0;
+          let pct = 0;
+          if (B.tiers) {
+            const elig = mob.filter((x) => B.eligible.includes(x.p.name));
+            const cnt = elig.length + (net && net.full ? 1 : 0);
+            const tier = B.tiers.find(([n]) => cnt >= n);
+            if (tier) {
+              pct = tier[1];
+              disc = pct * (elig.reduce((s, x) => s + x.ev.fee, 0) + (net && net.full ? netF : 0)) + (tv ? B.tv * tvF : 0);
+            }
+          }
+          const monthly = gross - disc;
+          if (!best || monthly < best.monthly) best = { op, mob: mob.slice(), net, tv, netF, tvF, gross, disc, pct, monthly };
+        }
+      }
+    }
+    const entryMob = ENTRY[op] == null ? null : ENTRY[op] * members.length;
+    const entryNet = best.net ? best.net.entry : 0;
+    best.entry = (entryMob || 0) + (entryNet || 0);
+    best.entryUnknown = entryMob == null || (best.net && best.net.entry == null);
+    best.total = periodTotal(best.monthly, u) + (u.entry && u.months > 1 ? best.entry : 0);
+    return best;
+  }
+
+  // vegyes: tagonként és szolgáltatásonként a legolcsóbb, csomagkedvezmény nélkül
+  function mixedOffer(u) {
+    const mob = members.map((m) => HH_OPS.map((op) => bestMobile(op, m, u)).filter(Boolean).sort((a, b) => a.ev.monthly - b.ev.monthly)[0]);
+    if (mob.some((x) => !x)) return { op: 'Vegyes', missing: 'mobil' };
+    const pick = (kind) => {
+      const all = HH_OPS.flatMap((op) => homeOptions(op, kind, u));
+      if (all.includes(null)) return null;
+      const ok = all.filter((h) => !h.lower);
+      const pool = ok.length ? ok : all;
+      return pool.sort((a, b) => homeFee(a, u) - homeFee(b, u))[0] || null;
+    };
+    const net = netNeed() === 'none' ? null : pick('net');
+    const tv = tvNeed() ? pick('tv') : null;
+    const netF = homeFee(net, u);
+    const tvF = homeFee(tv, u);
+    const monthly = mob.reduce((s, x) => s + x.ev.monthly, 0) + netF + tvF;
+    let entry = 0;
+    let entryUnknown = false;
+    for (const x of mob) { if (ENTRY[x.p.op] == null) entryUnknown = true; else entry += ENTRY[x.p.op]; }
+    if (net) { if (net.entry == null) entryUnknown = true; else entry += net.entry; }
+    return { op: 'Vegyes', mob, net, tv, netF, tvF, gross: monthly, disc: 0, pct: 0, monthly, entry, entryUnknown, total: periodTotal(monthly, u) + (u.entry && u.months > 1 ? entry : 0) };
+  }
+
+  function renderHH() {
+    const u = usage();
+    saveHH();
+    const offers = HH_OPS.map((op) => bestOffer(op, u)).concat([mixedOffer(u)]);
+    const valid = offers.filter((o) => !o.missing);
+    const cheapest = valid.length ? Math.min(...valid.map((o) => o.total)) : null;
+    const cur = parseFloat($('#hh-cur').value) || 0;
+    const curTotal = cur ? periodTotal(cur, u) : null;
+    const MISSING = { mobil: 'Valamelyik mobilosnak nincs megfelelő forgalmazott csomagja.', net: 'Nincs a feltételeknek megfelelő otthoni internet.', tv: 'Nincs TV-szolgáltatás.' };
+    const short = (n) => esc(n.replace(/^(Yettel|Telekom|One) /, ''));
+
+    const cards = offers.map((o) => {
+      if (o.missing) {
+        return `<article class="hh-card muted-card"><header><span class="op op-${o.op}">${o.op === 'Vegyes' ? 'Vegyesen' : o.op}</span></header><p class="hint">${MISSING[o.missing]}</p></article>`;
+      }
+      const lines = o.mob.map((x, i) => `<li><span>${i + 1}. mobil: ${o.op === 'Vegyes' ? `<span class="op op-${x.p.op}">${x.p.op}</span> ` : ''}${short(x.p.name)}</span><span>${ft(x.ev.monthly)}</span></li>`);
+      if (o.net) lines.push(`<li><span>Internet: ${o.op === 'Vegyes' ? `<span class="op op-${o.net.op}">${o.net.op}</span> ` : ''}${short(o.net.name)}${o.net.speed ? ` <small class="muted">(${o.net.speed} Mbit/s${o.net.tech === 'mobil' ? ', mobilhálózat' : ''})</small>` : ''}</span><span>${ft(o.netF)}</span></li>`);
+      if (o.tv) lines.push(`<li><span>TV: ${o.op === 'Vegyes' ? `<span class="op op-${o.tv.op}">${o.tv.op}</span> ` : ''}${short(o.tv.name)}${o.tv.lower ? ' <small class="cost-bad">(kisebb csomag, ennél bővebb nincs)</small>' : ''}</span><span>${ft(o.tvF)}</span></li>`);
+      if (o.disc > 0) lines.push(`<li class="disc"><span>${esc(BUNDLE[o.op].name)} kedvezmény (${Math.round(o.pct * 100)}%${o.tv ? ', TV 15%' : ''})</span><span>−${ft(o.disc)}</span></li>`);
+      const save = curTotal != null ? curTotal - o.total : null;
+      const B = BUNDLE[o.op];
+      return `<article class="hh-card ${o.total === cheapest ? 'is-best' : ''}">
+        <header><span class="op op-${o.op}">${o.op === 'Vegyes' ? 'Vegyesen' : o.op}</span>${o.total === cheapest ? '<span class="badge ertekesitheto">legolcsóbb</span>' : ''}</header>
+        <div class="hh-price"><strong>${ft(o.monthly)}</strong><span>/ hó</span></div>
+        <p class="hh-sub">${esc(periodLabel(u))}: <strong>${ft(o.total)}</strong>${u.entry && u.months > 1 && o.entry ? ` <span class="muted">(belépési/telepítési díjjal: ${ft(o.entry)}${o.entryUnknown ? ' + nem ismert tétel' : ''})</span>` : ''}</p>
+        ${save != null ? `<p class="hh-save ${save > 0 ? 'cost-ok' : 'cost-bad'}">${save > 0 ? 'Megtakarítás' : 'Többletköltség'} a mostanihoz képest: ${ft(Math.abs(save))} (${esc(periodLabel(u).replace('Becsült ', '').replace(' összköltség', ''))})</p>` : ''}
+        <ul class="hh-lines">${lines.join('')}</ul>
+        <p class="hh-note">${o.op === 'Vegyes' ? 'Minden elem a legolcsóbb szolgáltatótól, csomagkedvezmény nélkül. Több szolgáltatónál több számla és szerződés.' : `<strong>${esc(B.name)}:</strong> ${esc(B.note)} <a href="${esc(SOURCES[B.src].url)}" target="_blank" rel="noopener">Forrás</a>`}</p>
+      </article>`;
+    });
+    $('#hh-result').innerHTML = cards.join('');
+  }
   // ---------- események
   function bind() {
     const on = (el, fn) => {
@@ -413,6 +587,24 @@
     };
     $$('#settings input, #settings select').forEach((el) => on(el, () => { saveSettings(); if (view === 'cmp') renderCompare(); else refresh(); }));
     ['#sw-cur', '#sw-same', '#sw-cheaper'].forEach((sel) => on($(sel), renderSwitch));
+    ['#hh-net', '#hh-tv', '#hh-cur', '#hh-mobilnet'].forEach((sel) => on($(sel), renderHH));
+    $('#hh-members').addEventListener('input', (e) => {
+      const row = e.target.closest('[data-i]');
+      if (!row || !e.target.dataset.k) return;
+      members[+row.dataset.i][e.target.dataset.k] = Math.max(0, parseFloat(e.target.value) || 0);
+      renderHH();
+    });
+    $('#hh-members').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-del]');
+      if (!b || members.length < 2) return;
+      members.splice(+b.dataset.del, 1);
+      renderMembers(); renderHH();
+    });
+    $('#hh-add').addEventListener('click', () => {
+      if (members.length >= 6) return;
+      members.push({ data: 5, min: 100, sms: 10 });
+      renderMembers(); renderHH();
+    });
     $$('.filters input, .filters select').forEach((el) => on(el, render));
     ['#pick-q', '#pick-e', '#pick-l'].forEach((s) => on($(s), renderPicker));
     ['#cmp-sort', '#cmp-diff'].forEach((s) => on($(s), renderCompare));
@@ -459,6 +651,8 @@
 
   meta();
   loadSettings();
+  loadHH();
+  renderMembers();
   loadSel();
   bind();
   syncSelection();

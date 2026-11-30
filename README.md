@@ -29,6 +29,15 @@ Nyisd meg az `index.html`-t böngészőben. Szerver és build nem kell.
   és figyelmeztet, ha a mostani csomagod lezárt, mert arra nem lehet
   visszaváltani.
 
+- **Háztartás: mobil + net + TV** (`#haztartas`): megadod a háztartás
+  mobilosainak fogyasztását, az otthoni internet sebességigényét és a TV-szintet.
+  Az eszköz mindhárom szolgáltatónál összeállítja a legolcsóbb megfelelő
+  csomagot az új szerződésre érvényes csomagkedvezménnyel (Yettel Full: 15/20/30%,
+  TV 15%; Telekom Magenta 1 és One sávos kedvezmény: új csomagokra nincs).
+  Mellé tesz egy vegyes változatot, amelyben minden elem a legolcsóbb
+  szolgáltatótól jön. A mostani havi számlaösszeggel összevetve megmutatja a
+  megtakarítást vagy a többletköltséget.
+
 ## Adatforrások
 
 | Szolgáltató | Dokumentum | Hatály |
