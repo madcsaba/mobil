@@ -197,7 +197,12 @@
       const id = e.target.dataset && e.target.dataset.id;
       if (!id) return;
       if (e.target.checked) {
-        if (selected.size >= MAX_CMP) { e.target.checked = false; alert(`Legfeljebb ${MAX_CMP} csomag vethető össze egyszerre.`); return; }
+        if (selected.size >= MAX_CMP) {
+          e.target.checked = false;
+          $('#cmp-btn').textContent = `Legfeljebb ${MAX_CMP} csomag vethető össze`;
+          setTimeout(renderCompare, 2000);
+          return;
+        }
         selected.add(id);
       } else selected.delete(id);
       renderCompare();
