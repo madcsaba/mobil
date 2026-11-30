@@ -674,6 +674,12 @@
     });
     $('#pick-clear').addEventListener('click', () => { selected.clear(); saveSel(); syncSelection(); });
     window.addEventListener('hashchange', route);
+    $$('.preset').forEach((b) => b.addEventListener('click', () => {
+      const [m, s, d] = b.dataset.p.split(',');
+      $('#u-min').value = m; $('#u-sms').value = s; $('#u-data').value = d;
+      $$('.preset').forEach((x) => x.classList.toggle('on', x === b));
+      saveSettings(); refresh();
+    }));
     $('#more-btn').addEventListener('click', () => { render.limit += 25; const k = render.limitKey; render(); render.limitKey = k; });
     bindTour();
   }

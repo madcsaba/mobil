@@ -524,3 +524,13 @@ input[value="One"] { accent-color: var(--one); }
 .nmhh-link { font-size: .8rem; font-weight: 600; color: var(--teal); text-decoration: none; white-space: nowrap; }
 .nmhh-link:hover { text-decoration: underline; }
 .badge.kartyas { color: var(--teal); background: #e6f7f5; }
+
+/* tipikus profilok */
+.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.presets-label { width: 100%; font-size: .8rem; color: var(--muted); font-weight: 500; }
+.preset { font: 600 .84rem var(--font); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 7px 12px; cursor: pointer; text-align: left; transition: border-color .15s, background .15s; }
+.preset small { display: block; font-weight: 500; color: var(--muted); font-size: .74rem; }
+.preset:hover { border-color: #c4b5fd; background: #faf8ff; }
+.preset.on { border-color: var(--violet); background: #f3efff; }
+.presets-src { width: 100%; font-size: .74rem; color: var(--faint); }
+.presets-src a { color: var(--muted); }
