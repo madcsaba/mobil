@@ -447,3 +447,86 @@ td small { display: block; color: var(--muted); font-size: .76rem; white-space: 
   #cmp-tbl tbody th, #cmp-tbl .corner { min-width: 100px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* ===================== Színesebb réteg ===================== */
+:root {
+  --violet: #7c3aed; --violet-50: #f5f3ff; --violet-200: #ddd6fe;
+  --sky: #0284c7; --sky-50: #f0f9ff;
+  --emerald: #059669; --emerald-50: #ecfdf5;
+  --fuchsia: #c026d3; --fuchsia-50: #fdf4ff;
+  --amber: #d97706; --amber-50: #fffbeb;
+  --rose: #e11d48;
+}
+/* hős: kiemelt szavak színátmenettel */
+.hl-grad { background: linear-gradient(90deg, var(--violet), var(--rose) 55%, var(--amber)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero { background: radial-gradient(700px 260px at 0% 0%, rgba(124, 58, 237, .08), transparent 70%), radial-gradient(600px 260px at 100% 10%, rgba(2, 132, 199, .08), transparent 70%); }
+.hero-lead strong { color: var(--violet); }
+.linkish { color: var(--violet); }
+
+/* 1. lépés: lila felirat és keret */
+.eyebrow { color: var(--violet); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.step-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, var(--violet), var(--fuchsia)); color: #fff; letter-spacing: .04em; box-shadow: 0 3px 8px rgba(124, 58, 237, .3); }
+#settings { border: 2px solid var(--violet-200); box-shadow: 0 0 0 4px var(--violet-50), var(--shadow-lg); position: relative; overflow: hidden; }
+#settings::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--violet), var(--fuchsia), var(--rose), var(--amber)); }
+.profile-label { color: var(--violet); background: var(--violet-50); border-color: var(--violet-200); }
+.preset.on { border-color: var(--violet); background: var(--violet-50); box-shadow: 0 0 0 3px var(--violet-50); }
+.preset:nth-child(1) strong { color: #0f766e; }
+.preset:nth-child(2) strong { color: var(--sky); }
+.preset:nth-child(3) strong { color: var(--emerald); }
+.preset:nth-child(4) strong { color: var(--fuchsia); }
+
+/* mérők: mindegyik saját színnel */
+.meter { --acc: var(--brand); border-top: 3px solid var(--acc); }
+.m-data { --acc: var(--sky); background: var(--sky-50); }
+.m-min { --acc: var(--emerald); background: var(--emerald-50); }
+.m-sms { --acc: var(--fuchsia); background: var(--fuchsia-50); }
+.m-eu { --acc: var(--amber); background: var(--amber-50); }
+.meter .meter-head label, .meter .meter-head label svg { color: var(--acc); }
+.meter .num-unit input { color: var(--acc); border-color: color-mix(in srgb, var(--acc) 35%, white); }
+.meter .range::-webkit-slider-thumb { background: var(--acc); }
+.meter .range::-moz-range-thumb { background: var(--acc); }
+.meter .range::-moz-range-progress { background: var(--acc); }
+.meter .scale span:nth-child(2) { color: var(--acc); }
+
+/* további beállítások */
+.adv-ico { background: var(--violet-50); color: var(--violet); }
+.adv-title strong { color: var(--violet); }
+.adv-badge { background: var(--violet-50); color: var(--violet); }
+.field-label, .slider-head label { color: var(--violet); }
+.slider-head output { color: var(--fuchsia); }
+
+/* fülek: színes ikonok */
+#tab-lista:not([aria-selected="true"]) svg { color: var(--sky); }
+#tab-cmp:not([aria-selected="true"]) svg { color: var(--violet); }
+#tab-sw:not([aria-selected="true"]) svg { color: var(--emerald); }
+#tab-hh:not([aria-selected="true"]) svg { color: var(--amber); }
+#tab-guide:not([aria-selected="true"]) svg { color: var(--rose); }
+.tab[aria-selected="true"] { background: linear-gradient(135deg, var(--brand), var(--violet)); }
+
+/* lista és kártyák */
+.list-summary strong { color: var(--violet); }
+.plan-name { color: var(--navy-900); }
+.price-label { color: var(--violet); }
+.plan.is-best .price { color: var(--emerald); }
+.price-sub strong { color: var(--sky); }
+.plan-sum { color: var(--text-2); }
+.cmp-toggle.on { background: linear-gradient(135deg, var(--navy), var(--violet)); }
+.kv dt { color: var(--violet); }
+.panel > h2, .listhead h2, .guide h2 { color: var(--navy-900); }
+.panel > h2::before, .listhead h2::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 9px; background: linear-gradient(135deg, var(--violet), var(--rose)); vertical-align: 1px; }
+.hh-price strong { color: var(--navy-900); }
+.hh-card.is-best .hh-price strong { color: var(--emerald); }
+.guide-steps > li:nth-child(6n+1)::before { background: var(--violet); }
+.guide-steps > li:nth-child(6n+2)::before { background: var(--sky); }
+.guide-steps > li:nth-child(6n+3)::before { background: var(--emerald); }
+.guide-steps > li:nth-child(6n+4)::before { background: var(--amber); }
+.guide-steps > li:nth-child(6n+5)::before { background: var(--fuchsia); }
+.guide-steps > li:nth-child(6n+6)::before { background: var(--rose); }
+.guide-steps h3 { color: var(--navy-900); }
+.logo-text strong span { color: var(--violet); }
+.meter input[type=range].range::-webkit-slider-thumb, .meter input[type=range].range:hover::-webkit-slider-thumb { background: var(--acc); }
+.meter input[type=range].range::-moz-range-thumb { background: var(--acc); }
+#more-settings input[type=range].range::-webkit-slider-thumb { background: var(--violet); }
+#more-settings input[type=range].range::-moz-range-thumb { background: var(--violet); }
+.switch input:checked + i { background: var(--violet); }
+.seg button.on { color: var(--violet); }

@@ -43,12 +43,12 @@
 
 <section class="hero">
   <div class="wrap">
-    <h1 class="hero-title">Lehet, hogy többet fizetsz a&nbsp;mobilodért, mint&nbsp;kellene.</h1>
+    <h1 class="hero-title">Lehet, hogy <span class="hl-grad">többet fizetsz</span> a&nbsp;mobilodért, mint&nbsp;kellene.</h1>
     <p class="hero-lead">Add meg a havi fogyasztásodat, vagy válassz egy tipikus profilt. Azonnal kiszámoljuk a valódi havi költséget <strong id="hero-count">305</strong> Yettel, Telekom és One csomagra, a kereten felüli díjakkal, az éves díjemeléssel és a már nem árult régi csomagokkal együtt. <button type="button" class="linkish" id="tour-btn">Mutasd meg, hogyan működik</button><a href="#lista" id="start-btn" hidden>Kezdjük</a></p>
 
     <section class="card settings" id="settings" aria-labelledby="usage-h">
       <div class="settings-head">
-        <h2 id="usage-h" class="eyebrow">1. lépés · Válassz profilt, vagy állítsd be egyénileg</h2>
+        <h2 id="usage-h" class="eyebrow"><span class="step-badge">1. lépés</span> Válassz profilt, vagy állítsd be egyénileg</h2>
         <span class="profile-label" id="profile-label">Egyéni beállítás</span>
       </div>
       <div class="presets" role="group" aria-label="Tipikus profilok">
@@ -59,22 +59,22 @@
       </div>
 
       <div class="usage">
-        <div class="meter">
+        <div class="meter m-data">
           <div class="meter-head"><label for="u-data"><svg width="16" height="16" aria-hidden="true"><use href="#i-wifi"/></svg>Mobilnet (belföld)</label><span class="num-unit"><input type="number" id="u-data" min="0" max="500" step="0.5" value="10"><span>GB</span></span></div>
           <input type="range" class="range" data-for="u-data" min="0" max="150" step="1" value="10" aria-label="Mobilnet csúszka">
           <div class="scale"><span>0 GB</span><span>50 GB</span><span>150+ GB</span></div>
         </div>
-        <div class="meter">
+        <div class="meter m-min">
           <div class="meter-head"><label for="u-min"><svg width="16" height="16" aria-hidden="true"><use href="#i-call"/></svg>Hívás (belföld)</label><span class="num-unit"><input type="number" id="u-min" min="0" max="3000" step="10" value="200"><span>perc</span></span></div>
           <input type="range" class="range" data-for="u-min" min="0" max="1000" step="10" value="200" aria-label="Hívás csúszka">
           <div class="scale"><span>0 perc</span><span>500 perc</span><span>1000+ perc</span></div>
         </div>
-        <div class="meter">
+        <div class="meter m-sms">
           <div class="meter-head"><label for="u-sms"><svg width="16" height="16" aria-hidden="true"><use href="#i-sms"/></svg>SMS (belföld)</label><span class="num-unit"><input type="number" id="u-sms" min="0" max="1000" step="1" value="20"><span>db</span></span></div>
           <input type="range" class="range" data-for="u-sms" min="0" max="150" step="1" value="20" aria-label="SMS csúszka">
           <div class="scale"><span>0 db</span><span>50 db</span><span>150+ db</span></div>
         </div>
-        <div class="meter">
+        <div class="meter m-eu">
           <div class="meter-head"><label for="u-eu"><svg width="16" height="16" aria-hidden="true"><use href="#i-globe"/></svg>EU roaming net</label><span class="num-unit"><input type="number" id="u-eu" min="0" max="200" step="0.5" value="0"><span>GB</span></span></div>
           <input type="range" class="range" data-for="u-eu" min="0" max="40" step="1" value="0" aria-label="EU roaming csúszka">
           <div class="scale"><span>0 GB</span><span>15 GB</span><span>40+ GB</span></div>
