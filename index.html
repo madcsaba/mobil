@@ -4,85 +4,260 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mobiltarifa-összehasonlító</title>
-<meta name="description" content="Yettel, Telekom és One mobil díjcsomagjainak összehasonlítása az ÁSZF díjszabási mellékletei alapján – forgalmazott és lezárt (régi) csomagok.">
+<meta name="description" content="Független díjcsomag-kalkulátor: Yettel, Telekom és One havidíjas, feltöltőkártyás és lezárt csomagjai az ÁSZF díjszabási mellékletei alapján.">
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="13" width="3.5" height="6" rx="1"/><rect x="6.5" y="9" width="3.5" height="10" rx="1"/><rect x="12" y="5" width="3.5" height="14" rx="1"/><rect x="17" y="1" width="2.5" height="18" rx="1" opacity=".45"/></svg>
-      </span>
-      <span class="brand-name">Mobiltarifa-összehasonlító</span>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-call" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6.5 6.5l1.4-2.3 4.6 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9l-5 4v-4H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c3 3.2 3 15.8 0 19M12 2.5c-3 3.2-3 15.8 0 19" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="7.5" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2A2.5 2 0 0 1 9.5 15M12 6v1.5M12 16.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="logo" href="#lista">
+      <span class="logo-mark" aria-hidden="true"><svg width="20" height="20"><use href="#i-phone"/></svg></span>
+      <span class="logo-text"><strong>Mobiltarifa<span>-összehasonlító</span></strong><small>Független, reklámmentes díjcsomag-kalkulátor</small></span>
+    </a>
+    <div class="topbar-right">
+      <span class="db-badge"><span class="dot" aria-hidden="true"></span><span id="db-badge-text">305 díjcsomag (Telekom, Yettel, One) · ÁSZF 2026. dec. · NMHH 2026 Q2</span></span>
+      <button type="button" class="btn ghost btn-sm" data-open-method><svg width="16" height="16" aria-hidden="true"><use href="#i-info"/></svg><span>Módszertan és korlátok</span></button>
     </div>
-    <h1 class="hero-title">Lehet, hogy többet fizetsz a&nbsp;mobilodért, mint&nbsp;kellene.</h1>
-    <p class="hero-lead">Yettel, Telekom és One: <strong id="hero-count">288</strong> havidíjas csomag egy helyen, a már nem árult régiekkel együtt. Írd be, mennyit telefonálsz és netezel, és megmutatjuk, melyik csomag a legolcsóbb neked, és mennyit spórolhatsz egy váltással.</p>
-    <div class="hero-actions">
-      <a class="btn btn-lg" href="#lista" id="start-btn">Kezdjük</a>
-      <button class="btn ghost btn-lg" type="button" id="tour-btn">Mutasd meg, hogyan működik</button>
-    </div>
-    <ol class="steps" aria-label="Használati útmutató">
-      <li><span class="step-n">1</span><div><strong>Add meg a fogyasztásod</strong><p>Havi net, percek és SMS. Ha nem tudod pontosan, a számládon vagy a szolgáltató alkalmazásában megtalálod.</p></div></li>
-      <li><span class="step-n">2</span><div><strong>Nézd meg, mi fér bele</strong><p>A lista a becsült költség szerint rendez. Egy csomagra kattintva lenyílnak a részletek.</p></div></li>
-      <li><span class="step-n">3</span><div><strong>Hasonlíts össze, számolj</strong><p>Tegyél egymás mellé csomagokat, nézd meg, mennyit spórolsz a mostanihoz képest, vagy számold ki az egész háztartást internettel és TV-vel.</p></div></li>
-    </ol>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="panel" id="settings" aria-labelledby="usage-h">
-    <div class="panel-head">
-      <h2 id="usage-h">1. Mennyit használsz egy hónapban?</h2>
-      <span class="hint-inline">A böngésződ megjegyzi.</span>
+<section class="hero">
+  <div class="wrap">
+    <h1 class="hero-title">Lehet, hogy többet fizetsz a&nbsp;mobilodért, mint&nbsp;kellene.</h1>
+    <p class="hero-lead">Add meg a havi fogyasztásodat, vagy válassz egy tipikus profilt. Azonnal kiszámoljuk a valódi havi költséget <strong id="hero-count">305</strong> Yettel, Telekom és One csomagra, a kereten felüli díjakkal, az éves díjemeléssel és a már nem árult régi csomagokkal együtt. <button type="button" class="linkish" id="tour-btn">Mutasd meg, hogyan működik</button><a href="#lista" id="start-btn" hidden>Kezdjük</a></p>
+
+    <section class="card settings" id="settings" aria-labelledby="usage-h">
+      <div class="settings-head">
+        <h2 id="usage-h" class="eyebrow">1. lépés · Válassz profilt, vagy állítsd be egyénileg</h2>
+        <span class="profile-label" id="profile-label">Egyéni beállítás</span>
+      </div>
+      <div class="presets" role="group" aria-label="Tipikus profilok">
+        <button type="button" class="preset" data-p="298,6,26" data-name="Átlagos havidíjas (NMHH)"><span class="preset-top"><strong>Átlagos havidíjas</strong><span class="tag tag-teal">NMHH</span></span><small>298 perc · 6 SMS · 26 GB</small></button>
+        <button type="button" class="preset" data-p="28,2,10" data-name="Átlagos kártyás (NMHH)"><span class="preset-top"><strong>Átlagos kártyás</strong><span class="tag">NMHH</span></span><small>28 perc · 2 SMS · 10 GB</small></button>
+        <button type="button" class="preset" data-p="30,2,1" data-name="Keveset telefonálok"><span class="preset-top"><strong>Keveset telefonálok</strong><span class="tag">Alap</span></span><small>30 perc · 2 SMS · 1 GB</small></button>
+        <button type="button" class="preset" data-p="500,10,60" data-name="Nagyfogyasztó"><span class="preset-top"><strong>Nagyfogyasztó</strong><span class="tag tag-navy">Intenzív</span></span><small>500 perc · 10 SMS · 60 GB</small></button>
+      </div>
+
+      <div class="usage">
+        <div class="meter">
+          <div class="meter-head"><label for="u-data"><svg width="16" height="16" aria-hidden="true"><use href="#i-wifi"/></svg>Mobilnet (belföld)</label><span class="num-unit"><input type="number" id="u-data" min="0" max="500" step="0.5" value="10"><span>GB</span></span></div>
+          <input type="range" class="range" data-for="u-data" min="0" max="150" step="1" value="10" aria-label="Mobilnet csúszka">
+          <div class="scale"><span>0 GB</span><span>50 GB</span><span>150+ GB</span></div>
+        </div>
+        <div class="meter">
+          <div class="meter-head"><label for="u-min"><svg width="16" height="16" aria-hidden="true"><use href="#i-call"/></svg>Hívás (belföld)</label><span class="num-unit"><input type="number" id="u-min" min="0" max="3000" step="10" value="200"><span>perc</span></span></div>
+          <input type="range" class="range" data-for="u-min" min="0" max="1000" step="10" value="200" aria-label="Hívás csúszka">
+          <div class="scale"><span>0 perc</span><span>500 perc</span><span>1000+ perc</span></div>
+        </div>
+        <div class="meter">
+          <div class="meter-head"><label for="u-sms"><svg width="16" height="16" aria-hidden="true"><use href="#i-sms"/></svg>SMS (belföld)</label><span class="num-unit"><input type="number" id="u-sms" min="0" max="1000" step="1" value="20"><span>db</span></span></div>
+          <input type="range" class="range" data-for="u-sms" min="0" max="150" step="1" value="20" aria-label="SMS csúszka">
+          <div class="scale"><span>0 db</span><span>50 db</span><span>150+ db</span></div>
+        </div>
+        <div class="meter">
+          <div class="meter-head"><label for="u-eu"><svg width="16" height="16" aria-hidden="true"><use href="#i-globe"/></svg>EU roaming net</label><span class="num-unit"><input type="number" id="u-eu" min="0" max="200" step="0.5" value="0"><span>GB</span></span></div>
+          <input type="range" class="range" data-for="u-eu" min="0" max="40" step="1" value="0" aria-label="EU roaming csúszka">
+          <div class="scale"><span>0 GB</span><span>15 GB</span><span>40+ GB</span></div>
+        </div>
+      </div>
+
+      <details class="adv" id="more-settings">
+        <summary>
+          <span class="adv-ico" aria-hidden="true"><svg width="16" height="16"><use href="#i-sliders"/></svg></span>
+          <span class="adv-title"><strong>További beállítások</strong> <span class="muted">(időtáv, díjemelés, hálózaton belüli arány, kedvezmények)</span></span>
+          <span class="adv-badge" id="adv-badge"></span>
+          <svg class="adv-chev" width="18" height="18" aria-hidden="true"><use href="#i-chev"/></svg>
+        </summary>
+        <div class="adv-grid">
+          <div class="adv-col">
+            <span class="field-label">Vizsgált időtáv</span>
+            <div class="seg" id="horizon" role="group" aria-label="Időtáv">
+              <button type="button" data-h="1">1 hó</button><button type="button" data-h="12">12 hó</button><button type="button" data-h="24">24 hó</button>
+            </div>
+            <select id="u-months" class="sr" aria-hidden="true" tabindex="-1"><option value="1">1</option><option value="12" selected>12</option><option value="24">24</option></select>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u-infl">Várható éves díjemelés</label><output id="infl-out">4,4% / év</output></div>
+              <input type="range" class="range" id="u-infl" min="0" max="15" step="0.1" value="4.4">
+              <p class="hint">12 és 24 hónapos időtávnál a 2. évtől emelt havidíjjal számolunk. A szolgáltatók évente a KSH fogyasztói árindexével emelnek; 2026-ban 4,4% volt.</p>
+            </div>
+          </div>
+          <div class="adv-col">
+            <div class="slider-field">
+              <div class="slider-head"><label for="u-onnet">Hálózaton belüli hívásarány</label><output id="onnet-out">53%</output></div>
+              <input type="range" class="range" id="u-onnet" min="0" max="100" step="1" value="53">
+              <p class="hint">Az NMHH országos átlaga <strong>53%</strong>. A hálózaton belül korlátlan csomagoknál (pl. Telekom Mobil M, One Tarifa S, régi Go csomagok) csak a fennmaradó <strong id="offnet-out">47%</strong> fogyasztja a perckeretet.</p>
+            </div>
+          </div>
+          <div class="adv-col">
+            <span class="field-label">Kedvezmények és díjak</span>
+            <label class="switch"><span>Telekom e-pack kedvezmény</span><input type="checkbox" id="d-Telekom"><i aria-hidden="true"></i></label>
+            <label class="switch"><span>Yettel e-Komfort kedvezmény</span><input type="checkbox" id="d-Yettel"><i aria-hidden="true"></i></label>
+            <label class="switch"><span>One 1–2 éves határozott idejű ár</span><input type="checkbox" id="d-One"><i aria-hidden="true"></i></label>
+            <label class="switch"><span>Belépési díj beszámítása új szerződésnél</span><input type="checkbox" id="u-entry" checked><i aria-hidden="true"></i></label>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+</section>
+
+<nav class="tabbar" aria-label="Nézetek">
+  <div class="wrap tabs" role="tablist">
+    <a href="#lista" id="tab-lista" role="tab" class="tab"><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg>Csomaglista <span class="pill" id="tab-list-count">0</span></a>
+    <a href="#osszehasonlitas" id="tab-cmp" role="tab" class="tab"><svg width="16" height="16" aria-hidden="true"><use href="#i-columns"/></svg>Összehasonlítás <span id="tab-count" class="pill">0</span></a>
+    <a href="#valtas" id="tab-sw" role="tab" class="tab"><svg width="16" height="16" aria-hidden="true"><use href="#i-coin"/></svg>Mennyit spórolnék?</a>
+    <a href="#haztartas" id="tab-hh" role="tab" class="tab"><svg width="16" height="16" aria-hidden="true"><use href="#i-home"/></svg>Háztartás (mobil + net + TV)</a>
+    <a href="#utmutato" id="tab-guide" role="tab" class="tab"><svg width="16" height="16" aria-hidden="true"><use href="#i-route"/></svg>Hogyan válts?</a>
+  </div>
+</nav>
+
+<main class="wrap main">
+  <div id="view-lista" role="tabpanel" aria-labelledby="tab-lista">
+    <section class="card filterbar" aria-label="Szűrők és rendezés">
+      <div class="filter-left">
+        <div class="op-chips" role="group" aria-label="Szolgáltató">
+          <label class="op-chip op-c-Telekom"><input type="checkbox" name="op" value="Telekom" checked><span class="dot"></span>Telekom</label>
+          <label class="op-chip op-c-Yettel"><input type="checkbox" name="op" value="Yettel" checked><span class="dot"></span>Yettel</label>
+          <label class="op-chip op-c-One"><input type="checkbox" name="op" value="One" checked><span class="dot"></span>One</label>
+        </div>
+        <select id="f-st" aria-label="Állapot">
+          <option value="all">Minden csomag (forgalmazott + lezárt)</option>
+          <option value="e">Csak jelenleg forgalmazott</option>
+          <option value="l">Csak lezárt (régi) csomagok</option>
+        </select>
+        <select id="f-type" aria-label="Típus">
+          <option value="all">Minden típus</option>
+          <option value="hang">Havidíjas (hang + net)</option>
+          <option value="feltolto">Feltöltőkártyás</option>
+          <option value="net">Csak mobilnet</option>
+        </select>
+        <label class="check-pill"><input type="checkbox" id="fits"><span>Csak ami belefér a keretbe</span></label>
+        <input type="search" id="q" class="search" placeholder="Keresés csomagnévre, pl. Prime, Mobil L, Red…" aria-label="Keresés">
+      </div>
+      <label class="sort-field"><span>Rendezés:</span>
+        <select id="sort">
+          <option value="cost">Becsült havi költség (növekvő)</option>
+          <option value="fee">Alap havidíj (növekvő)</option>
+          <option value="data">Adatkeret (csökkenő)</option>
+          <option value="ftgb">Ár-érték (Ft / GB)</option>
+          <option value="name">Név</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="list-summary">
+      <p id="list-summary">Megjelenítve: <strong>0</strong> díjcsomag.</p>
+      <p class="tip">Tipp: tegyél egymás mellé csomagokat a <strong>+ Összehasonlít</strong> gombbal. <a id="cmp-btn" href="#osszehasonlitas">Összehasonlítás (0)</a></p>
     </div>
-    <div class="usage">
-      <label>Mobilnet (GB)<input type="number" id="u-data" min="0" step="0.5" value="10"></label>
-      <label>Hívás (perc)<input type="number" id="u-min" min="0" step="10" value="200"></label>
-      <label>SMS (db)<input type="number" id="u-sms" min="0" step="5" value="20"></label>
-      <label>EU roaming net (GB)<input type="number" id="u-eu" min="0" step="0.5" value="0"></label>
+    <p class="sr" id="cost-h">Becsült havi költség</p>
+    <div id="list" class="plan-list"></div>
+    <button id="more-btn" class="btn ghost more-btn" type="button" hidden>Továbbiak</button>
+    <p id="empty" class="empty card" hidden>Nincs a szűrésnek megfelelő csomag.</p>
+  </div>
+
+  <div id="view-cmp" role="tabpanel" aria-labelledby="tab-cmp" hidden>
+    <div class="cmp-layout">
+      <section class="panel picker" aria-labelledby="pick-h">
+        <div class="listhead">
+          <h2 id="pick-h">Csomagok kiválasztása</h2>
+          <button id="pick-clear" class="btn ghost" type="button">Összes törlése</button>
+        </div>
+        <label>Keresés<input type="search" id="pick-q" placeholder="pl. Prime, Mobil L, Tarifa…"></label>
+        <div class="pick-filters">
+          <label class="chk"><input type="checkbox" id="pick-e" checked> Forgalmazott</label>
+          <label class="chk"><input type="checkbox" id="pick-l" checked> Lezárt</label>
+        </div>
+        <div id="pick-list" class="pick-list"></div>
+      </section>
+
+      <section class="cmp-main" aria-labelledby="cmp-h">
+        <div class="listhead">
+          <h2 id="cmp-h">Kiválasztott csomagok összehasonlítása <span id="cmp-count" class="muted"></span></h2>
+          <div class="cmp-tools">
+            <label>Oszlopok sorrendje
+              <select id="cmp-sort">
+                <option value="cost">Becsült költség</option>
+                <option value="fee">Havidíj</option>
+                <option value="data">Adatkeret</option>
+                <option value="pick">Kiválasztás sorrendje</option>
+              </select>
+            </label>
+            <label class="chk"><input type="checkbox" id="cmp-diff"> Csak az eltérő sorok</label>
+          </div>
+        </div>
+        <p id="cmp-empty" class="panel hint">Válassz ki legalább két csomagot a bal oldali listából vagy a Csomaglista nézetben. Bármennyi kiválasztható; a táblázat oldalra görgethető, az első oszlop helyben marad.</p>
+        <div class="tablewrap cmp-wrap"><table id="cmp-tbl"></table></div>
+      </section>
     </div>
-    <div class="presets" role="group" aria-label="Tipikus profilok">
-      <span class="presets-label">Nem tudod pontosan? Válassz egy tipikus profilt:</span>
-      <button type="button" class="preset" data-p="298,6,26">Átlagos havidíjas előfizető <small>298 perc · 6 SMS · 26 GB</small></button>
-      <button type="button" class="preset" data-p="28,2,10">Átlagos kártyás előfizető <small>28 perc · 2 SMS · 10 GB</small></button>
-      <button type="button" class="preset" data-p="30,2,1">Keveset telefonálok, alig netezek <small>30 perc · 2 SMS · 1 GB</small></button>
-      <button type="button" class="preset" data-p="500,10,60">Sokat beszélek és netezek <small>500 perc · 10 SMS · 60 GB</small></button>
-      <span class="presets-src">Az átlagok forrása: <a href="https://nmhh.hu/dokumentum/261773/nmhh_mobilpiaci_jelentes_2026_ii_negyedev.pdf" target="_blank" rel="noopener">NMHH mobilpiaci jelentés, 2026. II. negyedév</a>.</span>
-    </div>
-    <details class="more" id="more-settings">
-      <summary>További beállítások <span class="muted">időtáv, díjemelés, kedvezmények</span></summary>
+  </div>
+
+  <div id="view-sw" role="tabpanel" aria-labelledby="tab-sw" hidden>
+    <section class="panel" aria-labelledby="sw-h">
+      <h2 id="sw-h">Váltási kalkulátor – mennyit hagyhatsz a zsebedben?</h2>
+      <p class="hint">Válaszd ki a mostani csomagodat (régi, lezárt csomagot is, a Vodafone-kori nevén is), és/vagy írd be, mennyit fizetsz most havonta. A számlaösszeg a régi csomagkedvezményeidet is tartalmazza, ezért pontosabb.</p>
       <div class="settings-row">
-        <label>Időtáv
-          <select id="u-months">
-            <option value="1">1 hónap</option>
-            <option value="12" selected>12 hónap</option>
-            <option value="24">24 hónap</option>
+        <label class="grow">Mostani csomagom<input type="search" id="sw-cur" list="sw-list" placeholder="Kezdd el gépelni, pl. Prime Plus 2024" autocomplete="off"></label>
+        <datalist id="sw-list"></datalist>
+        <label class="fee-field">Vagy a mostani havi számlád (Ft/hó)<span class="num-unit"><input type="number" id="sw-fee" min="0" step="100" placeholder="pl. 11 990"><span>Ft</span></span></label>
+        <label class="chk"><input type="checkbox" id="sw-same"> Csak a mostani szolgáltatómnál</label>
+        <label class="chk"><input type="checkbox" id="sw-cheaper" checked> Csak ami olcsóbb</label>
+      </div>
+      <div id="sw-result"></div>
+    </section>
+  </div>
+
+  <div id="view-hh" role="tabpanel" aria-labelledby="tab-hh" hidden>
+    <section class="panel" aria-labelledby="hh-h">
+      <h2 id="hh-h">Háztartási csomagkalkulátor (mobil + otthoni net + TV)</h2>
+      <p class="hint">Add meg a háztartás mobilosait és az otthoni igényeket. Az oldal mindhárom szolgáltatónál összeállítja a legolcsóbb megfelelő csomagot az új szerződésre érvényes csomagkedvezményekkel, valamint egy vegyes változatot is. A fenti időtáv, díjemelés és kedvezménykapcsolók itt is érvényesek.</p>
+      <div id="hh-members" class="hh-members"></div>
+      <button id="hh-add" class="btn ghost" type="button">+ Mobilos hozzáadása</button>
+      <div class="settings-row">
+        <label>Otthoni internet
+          <select id="hh-net">
+            <option value="none">Nem kell</option>
+            <option value="any">Bármilyen</option>
+            <option value="250" selected>Legalább 250 Mbit/s</option>
+            <option value="500">Legalább 500 Mbit/s</option>
+            <option value="1000">Legalább 1000 Mbit/s</option>
           </select>
         </label>
-        <label title="A szolgáltatók évente a KSH fogyasztói árindexével emelik a havidíjat. 12 hónap után ezzel számolunk.">Éves díjemelés (%)<input type="number" id="u-infl" min="0" max="30" step="0.1" value="4.4"></label>
-        <label title="Egyes csomagokban (pl. Telekom Mobil M, One Tarifa S, régi One Go csomagok) a saját hálózaton belüli hívás korlátlan. Ha tudod, a hívásaid hány százaléka megy ugyanahhoz a szolgáltatóhoz, ezek a percek nem fogynak a keretből. Az NMHH szerint 2026 II. negyedévében a hívások 53%-a hálózaton belüli volt; ha nem tudod a sajátodat, maradhat ez.">Hálózaton belüli hívások (%)<input type="number" id="u-onnet" min="0" max="100" step="1" value="53"></label>
-        <fieldset><legend>Kedvezmények</legend>
-          <label><input type="checkbox" id="d-Yettel"> Yettel e-Komfort</label>
-          <label><input type="checkbox" id="d-Telekom"> Telekom e-pack</label>
-          <label><input type="checkbox" id="d-One"> One határozott idő</label>
-        </fieldset>
-        <label class="chk"><input type="checkbox" id="u-entry" checked> Belépési díj új szerződésnél</label>
+        <label>TV
+          <select id="hh-tv">
+            <option value="0">Nem kell</option>
+            <option value="1" selected>Alapcsomag</option>
+            <option value="2">Közepes csomag</option>
+            <option value="3">Bő csomag</option>
+          </select>
+        </label>
+        <label class="chk"><input type="checkbox" id="hh-mobilnet" checked> Mobilhálózati otthoni net is jó</label>
+        <label>Most összesen ennyit fizetek havonta (Ft)<input type="number" id="hh-cur" min="0" step="100" placeholder="pl. 24 990"></label>
       </div>
-    </details>
-  </section>
-
-  <nav class="tabs" role="tablist" aria-label="Nézetek">
-    <a href="#lista" id="tab-lista" role="tab" class="tab">Csomaglista</a>
-    <a href="#osszehasonlitas" id="tab-cmp" role="tab" class="tab">Összehasonlítás <span id="tab-count" class="pill">0</span></a>
-    <a href="#valtas" id="tab-sw" role="tab" class="tab">Mennyit spórolnék?</a>
-    <a href="#haztartas" id="tab-hh" role="tab" class="tab">Háztartás: mobil + net + TV</a>
-    <a href="#utmutato" id="tab-guide" role="tab" class="tab">Hogyan válts?</a>
-  </nav>
+      <p class="hint hh-tip">Tipp: a mostani havi összeget a számládról írd be, a régi csomagkedvezményeiddel együtt. Ha régi Telekom- vagy One-ügyfélként 20–50%-os csomagkedvezményt kapsz, azt egy új szerződésnél elveszítheted, mert az új csomagokra ma már nem jár.</p>
+    </section>
+    <div id="hh-result" class="hh-grid"></div>
+    <p class="hint">A TV-csomagok szintjei (alap, közepes, bő) szolgáltatónként eltérő csatornakínálatot jelentenek. Az otthoni internet elérhetősége és sebessége a címtől függ. A Yettel OtthonNet mobilhálózaton működik, a HiperNet csak a Yettel optikai lefedettségén érhető el.</p>
+  </div>
 
   <div id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
     <section class="panel guide" aria-labelledby="guide-h">
@@ -136,143 +311,25 @@
     </section>
   </div>
 
-  <div id="view-hh" role="tabpanel" aria-labelledby="tab-hh" hidden>
-    <section class="panel" aria-labelledby="hh-h">
-      <h2 id="hh-h">Háztartás-kalkulátor</h2>
-      <p class="hint">Add meg a háztartás mobilosait és az otthoni igényeket. Az oldal mindhárom szolgáltatónál összeállítja a legolcsóbb megfelelő csomagot az új szerződésre érvényes csomagkedvezményekkel, valamint egy vegyes változatot is. A fenti időtáv, díjemelés és kedvezménykapcsolók itt is érvényesek.</p>
-      <div id="hh-members" class="hh-members"></div>
-      <button id="hh-add" class="btn ghost" type="button">+ Mobilos hozzáadása</button>
-      <div class="settings-row">
-        <label>Otthoni internet
-          <select id="hh-net">
-            <option value="none">Nem kell</option>
-            <option value="any">Bármilyen</option>
-            <option value="250" selected>Legalább 250 Mbit/s</option>
-            <option value="500">Legalább 500 Mbit/s</option>
-            <option value="1000">Legalább 1000 Mbit/s</option>
-          </select>
-        </label>
-        <label>TV
-          <select id="hh-tv">
-            <option value="0">Nem kell</option>
-            <option value="1" selected>Alapcsomag</option>
-            <option value="2">Közepes csomag</option>
-            <option value="3">Bő csomag</option>
-          </select>
-        </label>
-        <label class="chk"><input type="checkbox" id="hh-mobilnet" checked> Mobilhálózati otthoni net is jó</label>
-        <label>Most összesen ennyit fizetek havonta (Ft)<input type="number" id="hh-cur" min="0" step="100" placeholder="pl. 24 990"></label>
-      </div>
-      <p class="hint hh-tip">Tipp: a mostani havi összeget a számládról írd be, a régi csomagkedvezményeiddel együtt. Ha régi Telekom- vagy One-ügyfélként 20–50%-os csomagkedvezményt kapsz, azt egy új szerződésnél elveszítheted, mert az új csomagokra ma már nem jár.</p>
-    </section>
-    <div id="hh-result" class="hh-grid"></div>
-    <p class="hint">A TV-csomagok szintjei (alap, közepes, bő) szolgáltatónként eltérő csatornakínálatot jelentenek. Az otthoni internet elérhetősége és sebessége a címtől függ. A Yettel OtthonNet mobilhálózaton működik, a HiperNet csak a Yettel optikai lefedettségén érhető el.</p>
-  </div>
-
-  <div id="view-sw" role="tabpanel" aria-labelledby="tab-sw" hidden>
-    <section class="panel" aria-labelledby="sw-h">
-      <h2 id="sw-h">Váltási kalkulátor</h2>
-      <div class="settings-row">
-        <label class="grow">Mostani csomagom<input type="search" id="sw-cur" list="sw-list" placeholder="Kezdd el gépelni, pl. Prime Plus 2024" autocomplete="off"></label>
-        <datalist id="sw-list"></datalist>
-        <label class="chk"><input type="checkbox" id="sw-same"> Csak a mostani szolgáltatómnál</label>
-        <label class="chk"><input type="checkbox" id="sw-cheaper" checked> Csak ami olcsóbb</label>
-      </div>
-      <div id="sw-result"></div>
-    </section>
-  </div>
-
-  <div id="view-lista" role="tabpanel" aria-labelledby="tab-lista">
-  <section class="panel filters" aria-label="Szűrők">
-    <div class="row">
-      <label class="grow">Keresés<input type="search" id="q" placeholder="Csomagnév, pl. Prime, Mobil L, Tarifa, Red…"></label>
-      <fieldset><legend>Szolgáltató</legend>
-        <label><input type="checkbox" name="op" value="Yettel" checked> Yettel</label>
-        <label><input type="checkbox" name="op" value="Telekom" checked> Telekom</label>
-        <label><input type="checkbox" name="op" value="One" checked> One</label>
-      </fieldset>
-    </div>
-    <details class="more">
-      <summary>Szűrők és rendezés</summary>
-      <div class="row">
-        <fieldset><legend>Állapot</legend>
-          <label><input type="checkbox" name="st" value="ertekesitheto" checked> Forgalmazott</label>
-          <label><input type="checkbox" name="st" value="lezart" checked> Lezárt (régi)</label>
-        </fieldset>
-        <fieldset><legend>Típus</legend>
-          <label><input type="checkbox" name="cat" value="hang" checked> Hang + net</label>
-          <label><input type="checkbox" name="cat" value="mobilinternet" checked> Csak mobilnet</label>
-          <label><input type="checkbox" name="cat" value="feltolto" checked> Feltöltőkártyás</label>
-        </fieldset>
-        <label>Rendezés
-          <select id="sort">
-            <option value="cost">Becsült költség</option>
-            <option value="fee">Havidíj</option>
-            <option value="data">Adatkeret (csökkenő)</option>
-            <option value="ftgb">Ft / GB</option>
-            <option value="name">Név</option>
-          </select>
-        </label>
-        <label class="chk"><input type="checkbox" id="fits"> Csak ami belefér a keretbe</label>
-      </div>
-    </details>
-  </section>
-
-  <section aria-labelledby="list-h">
-    <div class="listhead">
-      <h2 id="list-h">2. Csomagok <span id="count" class="muted"></span></h2>
-      <a id="cmp-btn" class="btn" href="#osszehasonlitas">Összehasonlítás (0)</a>
-    </div>
-    <div class="list-legend"><span>Csomag</span><span id="cost-h">Becsült költség</span></div>
-    <div id="list" class="pkg-list"></div>
-    <button id="more-btn" class="btn ghost more-btn" type="button" hidden>Továbbiak</button>
-    <p id="empty" class="muted" hidden>Nincs a szűrésnek megfelelő csomag.</p>
-  </section>
-
-  </div>
-
-  <div id="view-cmp" role="tabpanel" aria-labelledby="tab-cmp" hidden>
-    <div class="cmp-layout">
-      <section class="panel picker" aria-labelledby="pick-h">
-        <div class="listhead">
-          <h2 id="pick-h">Csomagok kiválasztása</h2>
-          <button id="pick-clear" class="btn ghost" type="button">Összes törlése</button>
-        </div>
-        <label>Keresés<input type="search" id="pick-q" placeholder="pl. Prime, Mobil L, Tarifa…"></label>
-        <div class="pick-filters">
-          <label class="chk"><input type="checkbox" id="pick-e" checked> Forgalmazott</label>
-          <label class="chk"><input type="checkbox" id="pick-l" checked> Lezárt</label>
-        </div>
-        <div id="pick-list" class="pick-list"></div>
-      </section>
-
-      <section class="cmp-main" aria-labelledby="cmp-h">
-        <div class="listhead">
-          <h2 id="cmp-h">Összehasonlítás <span id="cmp-count" class="muted"></span></h2>
-          <div class="cmp-tools">
-            <label>Oszlopok sorrendje
-              <select id="cmp-sort">
-                <option value="cost">Becsült költség</option>
-                <option value="fee">Havidíj</option>
-                <option value="data">Adatkeret</option>
-                <option value="pick">Kiválasztás sorrendje</option>
-              </select>
-            </label>
-            <label class="chk"><input type="checkbox" id="cmp-diff"> Csak az eltérő sorok</label>
-          </div>
-        </div>
-        <p id="cmp-empty" class="panel hint">Válassz ki legalább két csomagot a bal oldali listából vagy a Csomaglista nézetben. Bármennyi kiválasztható; a táblázat oldalra görgethető, az első oszlop helyben marad.</p>
-        <div class="tablewrap cmp-wrap"><table id="cmp-tbl"></table></div>
-      </section>
-    </div>
-  </div>
-
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">
-    <details class="more notes">
-      <summary>Módszertan és korlátok</summary>
+  <div class="wrap footer-in">
+    <div>
+      <strong>Mobiltarifa-összehasonlító</strong> · Független tájékoztató. Nem állunk kapcsolatban egyik mobilszolgáltatóval sem.
+      <p class="meta" id="meta"></p>
+      <p class="meta footer-report">Hibás vagy hiányzó adatot találtál? <a id="footer-report" href="https://github.com/madcsaba/mobil/issues/new?template=adathiba.yml" target="_blank" rel="noopener">Jelezd egy hibajegyben</a> (GitHub-fiók kell hozzá).</p>
+    </div>
+    <button type="button" class="btn ghost btn-sm" data-open-method>Módszertan és források</button>
+  </div>
+</footer>
+
+<dialog id="method-modal" class="modal" aria-labelledby="method-h">
+  <div class="modal-head">
+    <h3 id="method-h">Módszertan, számítási alapelvek és korlátok</h3>
+    <button type="button" class="modal-x" data-close-method aria-label="Bezárás">×</button>
+  </div>
+  <div class="modal-body notes">
     <ul>
         <li>Az adatok a szolgáltatók ÁSZF-jének díjszabási mellékleteiből származnak. Minden csomagnál fel van tüntetve a forrásdokumentum és a hatálybalépés dátuma.</li>
         <li>A díjak bruttó, havi listaárak, hűségidős kedvezmény, készülék- és akciós kedvezmény nélkül. A szolgáltatók évente inflációkövető díjkorrekciót alkalmaznak, ezért a tényleges számla eltérhet.</li>
@@ -287,12 +344,9 @@
         <li>Ahol az ÁSZF nem tartalmaz adatot, ott „?” szerepel. Az eszköz ilyenkor nem becsül.</li>
         <li>Ez nem hivatalos szolgáltatói oldal. Szerződéskötés előtt mindig a hatályos ÁSZF-et kell ellenőrizni.</li>
       </ul>
-    </details>
-    <p class="meta" id="meta"></p>
-    <p class="meta footer-report">Hibás vagy hiányzó adatot találtál? <a id="footer-report" href="https://github.com/madcsaba/mobil/issues/new?template=adathiba.yml" target="_blank" rel="noopener">Jelezd egy hibajegyben</a> (GitHub-fiók kell hozzá). Minden csomag részleteinél is megtalálod ezt a linket, előre kitöltve.</p>
-    <p class="meta">Nem hivatalos szolgáltatói oldal. A díjak a szolgáltatók ÁSZF-jéből származnak; szerződéskötés előtt mindig a hatályos ÁSZF-et ellenőrizd.</p>
   </div>
-</footer>
+  <div class="modal-foot"><button type="button" class="btn" data-close-method>Értem, bezárás</button></div>
+</dialog>
 
 <div id="tour" class="tour" hidden>
   <div class="tour-spot" id="tour-spot"></div>

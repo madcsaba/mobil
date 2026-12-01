@@ -143,15 +143,17 @@
     const vals = (name) => $$(`input[name="${name}"]:checked`).map((i) => i.value);
     return {
       ops: vals('op'),
-      st: vals('st').map((s) => (s === 'ertekesitheto' ? 'e' : 'l')),
-      cat: vals('cat').map((c) => (c === 'mobilinternet' ? 'net' : c === 'feltolto' ? 'feltolto' : 'hang')),
+      st: $('#f-st').value === 'all' ? ['e', 'l'] : [$('#f-st').value],
+      cat: $('#f-type').value === 'all' ? ['hang', 'net', 'feltolto'] : [$('#f-type').value],
       q: $('#q').value.trim().toLowerCase(),
       sort: $('#sort').value,
       fits: $('#fits').checked
     };
   }
 
-  function sortKey(sort, p, ev) {
+  const SORT_LABEL = { cost: 'becsült költség szerint', fee: 'alap havidíj szerint', data: 'adatkeret szerint', ftgb: 'ár-érték szerint', name: 'név szerint' };
+  const sortLabel = (k) => SORT_LABEL[k] || '';
+  function sortKey(sort, p, ev, u) {
     switch (sort) {
       case 'fee': return ev.fee;
       case 'data': return -(p.data === U ? 1e9 : p.data || 0);
@@ -172,8 +174,8 @@
     if (f.fits) rows = rows.filter((r) => r.ev.fits);
 
     rows.sort((a, b) => {
-      const ka = sortKey(f.sort, a.p, a.ev);
-      const kb = sortKey(f.sort, b.p, b.ev);
+      const ka = sortKey(f.sort, a.p, a.ev, u);
+      const kb = sortKey(f.sort, b.p, b.ev, u);
       if (typeof ka === 'string') return ka.localeCompare(kb, 'hu');
       return ka - kb || a.p.fee - b.p.fee;
     });
@@ -187,20 +189,65 @@
     if (render.limitKey !== JSON.stringify([f, u])) { render.limit = PAGE; render.limitKey = JSON.stringify([f, u]); }
     const shown = rows.slice(0, render.limit);
     const kv = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+    const bar = (label, valTxt, pct, state) => `<div class="bar bar-${state}">
+            <div class="bar-head"><span>${label}</span><span>${valTxt}</span></div>
+            <div class="bar-track"><span style="width:${Math.max(0, Math.min(100, pct))}%"></span></div>
+          </div>`;
+    const n1 = (v) => nf1.format(v);
     $('#list').innerHTML = shown.map(({ p, ev }) => {
       const per = ftPerGb(p, u);
-      const costCls = ev.cost == null ? '' : ev.fits ? 'cost-ok' : 'cost-bad';
-      const costTxt = ev.cost == null ? '?' : ft(ev.cost);
-      const why = ev.fits ? costNote(ev, u) : ev.reasons.join(', ');
       const src = SOURCES[p.src];
-      return `<details class="pkg-item op-line-${p.op}${p.id === bestId ? ' is-best' : ''}" data-pid="${p.id}">
-        <summary>
-          <span class="pkg-dot op-${p.op}" aria-hidden="true"></span>
-          <span class="pkg-title">${esc(p.name)}${p.prepaid ? ' <span class="badge kartyas">kártyás</span>' : ''}${p.st === 'l' ? ' <span class="badge lezart">lezárt</span>' : ''}${p.id === bestId ? ' <span class="badge ertekesitheto">neked a legolcsóbb</span>' : ''}${p.aka ? `<small class="aka">korábban: ${esc(p.aka)}</small>` : ''}</span>
-          <span class="pkg-cost"><span class="${costCls}">${costTxt}</span>${ev.fits ? '' : '<small class="cost-bad">nem fér bele</small>'}</span>
-          <span class="chev" aria-hidden="true"></span>
-        </summary>
-        <div class="pkg-body">
+      const why = ev.fits ? costNote(ev, u) : ev.reasons.join(', ');
+      // adatkeret-sáv
+      let dataBar;
+      if (p.data === U) dataBar = bar('Adatkeret', 'Korlátlan adat', 100, 'unl');
+      else if (u.data > p.data) dataBar = bar('Adatkeret', `${n1(u.data)} / ${gb(p.data)} (${n1(u.data - p.data)} GB hiányzik)`, 100, 'over');
+      else dataBar = bar('Adatkeret', `${n1(u.data)} / ${gb(p.data)}`, p.data ? (u.data / p.data) * 100 : 0, 'ok');
+      // beszélgetés-sáv (hálózaton belül korlátlan csomagnál csak a hálózaton kívüli perc fogy)
+      let callBar;
+      const callMin = p.onnet ? Math.round(u.min * (1 - (u.onnet || 0) / 100)) : u.min;
+      const callLabel = p.units ? 'Perc + SMS egység' : p.onnet ? 'Beszélgetés (hálón kívül)' : 'Beszélgetés';
+      if (p.cat === 'net') callBar = bar('Beszélgetés', 'Nincs hívás', 0, 'none');
+      else if (p.min === U) callBar = bar('Beszélgetés', 'Korlátlan hívás', 100, 'unl');
+      else {
+        const used = p.units ? callMin + u.sms : callMin;
+        if (used > p.min) callBar = bar(callLabel, `${nf0.format(used)} / ${nf0.format(p.min)} (+${nf0.format(used - p.min)}${p.minFee != null ? ` × ${p.minFee} Ft` : ''})`, 100, 'over');
+        else callBar = bar(callLabel, `${nf0.format(used)} / ${nf0.format(p.min)}`, p.min ? (used / p.min) * 100 : 0, 'ok');
+      }
+      const summary = [
+        p.data === U ? 'Korlátlan net' : `${gb(p.data)} net`,
+        p.cat === 'net' ? 'hívás nélkül' : p.min === U ? 'korlátlan hívás' : p.min ? `${nf0.format(p.min)} ${p.units ? 'egység' : 'perc'}` : `${p.minFee} Ft/perc`,
+        p.onnet ? 'hálón belül korlátlan' : '',
+        p.eu != null && p.eu !== 0 ? `EU: ${gb(p.eu)}` : ''
+      ].filter(Boolean).join(' · ');
+      const monthlyEq = ev.cost == null ? null : ev.cost / u.months;
+      const on = selected.has(p.id);
+      return `<article class="plan op-line-${p.op}${p.id === bestId ? ' is-best' : ''}${ev.fits ? '' : ' no-fit'}" data-pid="${p.id}">
+        <div class="plan-main">
+          <div class="plan-info">
+            <div class="plan-tags">
+              <span class="op-pill op-p-${p.op}"><span class="dot"></span>${p.op}</span>
+              ${p.id === bestId ? '<span class="tag tag-best">★ Neked a legolcsóbb</span>' : ''}
+              ${p.st === 'l' ? '<span class="tag tag-old">Lezárt, régi</span>' : ''}
+              ${p.prepaid ? '<span class="tag tag-pre">Feltöltőkártyás</span>' : ''}
+            </div>
+            <h3 class="plan-name">${esc(p.name.replace(/^(Yettel|Telekom|One) /, ''))}</h3>
+            ${p.aka ? `<small class="aka">korábban: ${esc(p.aka)}</small>` : ''}
+            <p class="plan-sum">${esc(summary)}</p>
+          </div>
+          <div class="plan-bars">${dataBar}${callBar}</div>
+          <div class="plan-price">
+            <span class="price-label">Becsült költség / hó</span>
+            <span class="price ${ev.fits ? '' : 'price-bad'}">${monthlyEq == null ? '?' : ft(monthlyEq).replace(' Ft', '<small> Ft/hó</small>')}</span>
+            <span class="price-sub">${ev.fits ? `Alap havidíj: <strong>${ft(ev.fee)}</strong>` : `<span class="cost-bad">Nem fér bele: ${esc(ev.reasons.join(', '))}</span>`}</span>
+            ${u.months > 1 && ev.cost != null ? `<span class="price-sub">${u.months} hónap: <strong>${ft(ev.cost)}</strong></span>` : ''}
+            <div class="plan-actions">
+              <button type="button" class="cmp-toggle${on ? ' on' : ''}" data-cmp="${p.id}" aria-pressed="${on}">${on ? '✓ Összehasonlítva' : '+ Összehasonlít'}</button>
+              <button type="button" class="more-toggle" data-more="${p.id}" aria-expanded="false" aria-label="${esc(p.name)} részletei"><svg width="18" height="18" aria-hidden="true"><use href="#i-chev"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="plan-body" hidden>
           <dl class="kv">
             ${kv('Havidíj', `${ft(ev.fee)}${ev.fee !== p.fee ? ' <small class="muted">kedvezménnyel</small>' : ''}`)}
             ${kv('Belföldi net', gb(p.data))}
@@ -209,26 +256,26 @@
             ${kv('SMS', p.cat === 'net' ? '–' : qty(p.sms, 'db'))}
             ${kv('Percdíj kereten felül', p.cat === 'net' || p.min === U ? '–' : p.minFee == null ? '?' : p.minFee + ' Ft')}
             ${kv('Ft / GB', per == null ? (p.data === U ? 'korlátlan net' : '?') : nf0.format(per) + ' Ft')}
-            ${kv(esc(periodLabel(u)), `<span class="${costCls}">${costTxt}</span>`)}
+            ${kv(esc(periodLabel(u)), ev.cost == null ? '?' : ft(ev.cost))}
           </dl>
           ${why ? `<p class="pkg-why ${ev.fits ? '' : 'cost-bad'}">${esc(why)}</p>` : ''}
           ${p.note ? `<p class="pkg-note">${esc(p.note)}</p>` : ''}
           ${p.parts ? `<p class="pkg-note">Összetevők: ${p.parts.map((x) => `${esc(x.name)} (${ft(x.fee)})`).join(' + ')}</p>` : ''}
           <div class="pkg-actions">
-            <label class="chk"><input type="checkbox" data-id="${p.id}" ${selected.has(p.id) ? 'checked' : ''}> Összehasonlításhoz</label>
             ${covLink(p.op)}
             ${nmhhLink(p)}
             ${reportLink(p)}
             <a href="${esc(src.url)}" target="_blank" rel="noopener" class="src-link">Forrás: ${esc(src.title.split('–')[0].trim())}, ${esc(p.sec)}</a>
           </div>
         </div>
-      </details>`;
+      </article>`;
     }).join('');
     const rest = rows.length - shown.length;
     $('#more-btn').hidden = rest <= 0;
     $('#more-btn').textContent = `További ${Math.min(PAGE, rest)} csomag (még ${rest})`;
 
-    $('#count').textContent = `(${rows.length} / ${packages.length})`;
+    $('#tab-list-count').textContent = rows.length;
+    $('#list-summary').innerHTML = `Megjelenítve: <strong>${rows.length} díjcsomag</strong> (${nf1.format(u.data)} GB, ${nf0.format(u.min)} perc, ${nf0.format(u.sms)} SMS alapján, ${esc(sortLabel(f.sort))}).`;
     $('#cost-h').textContent = periodLabel(u);
     $('#empty').hidden = rows.length > 0;
     $('#empty').textContent = f.q
@@ -257,6 +304,7 @@
     $('#cmp-btn').textContent = `Összehasonlítás (${n})`;
     $('#tab-count').textContent = n;
     $$('input[data-id]').forEach((i) => { i.checked = selected.has(i.dataset.id); });
+    $$('[data-cmp]').forEach((b) => { const on = selected.has(b.dataset.cmp); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '✓ Összehasonlítva' : '+ Összehasonlít'; });
     updatePickCounts();
     if (view === 'cmp') renderCompare();
     if (view === 'sw') renderSwitch();
@@ -391,15 +439,18 @@
     const cur = currentPkg();
     const box = $('#sw-result');
     try { localStorage.setItem(CUR_KEY, cur ? cur.name : ''); } catch (e) { /* nem kötelező */ }
-    if (!cur) {
-      box.innerHTML = `<p class="hint">Írd be vagy válaszd ki a mostani csomagod nevét (pl. „Yettel Prime Plus 2024” vagy „Telekom Mobil M 2022 + Net 10 GB 2022”). Ezután a kalkulátor kilistázza azokat a forgalmazott csomagokat, amelyek a megadott fogyasztásodra olcsóbbak vagy többet adnak.</p>`;
+    const fee = Math.max(0, parseFloat($('#sw-fee').value) || 0);
+    if (!cur && !fee) {
+      box.innerHTML = `<p class="hint">Írd be vagy válaszd ki a mostani csomagod nevét (pl. „Yettel Prime Plus 2024” vagy „Telekom Mobil M 2022 + Net 10 GB 2022”), vagy add meg, mennyit fizetsz most havonta. Ezután a kalkulátor kilistázza azokat a forgalmazott csomagokat, amelyek a megadott fogyasztásodra olcsóbbak.</p>`;
       return;
     }
-    const cev = evaluate(cur, u, { current: true });
+    let cev = cur ? evaluate(cur, u, { current: true }) : { fits: true, reasons: [] };
+    // A beírt számlaösszeg felülírja a számolt költséget (a régi csomagkedvezményeket is tartalmazza)
+    if (fee) cev = Object.assign({}, cev, { monthly: fee, cost: periodTotal(fee, u) });
     const sameOp = $('#sw-same').checked;
     const onlyCheaper = $('#sw-cheaper').checked;
     const cands = packages
-      .filter((p) => p.st === 'e' && p.id !== cur.id && p.cat === cur.cat && (!sameOp || p.op === cur.op))
+      .filter((p) => p.st === 'e' && (!cur || (p.id !== cur.id && p.cat === cur.cat && (!sameOp || p.op === cur.op))) && (cur || p.cat === 'hang'))
       .map((p) => ({ p, ev: evaluate(p, u) }))
       .filter((r) => r.ev.fits && r.ev.cost != null)
       .map((r) => Object.assign(r, { save: cev.cost == null ? null : cev.cost - r.ev.cost }))
@@ -414,22 +465,23 @@
       return A > B ? 'up' : A < B ? 'down' : 'eq';
     };
     const delta = (a, b, fmt) => {
+      if (!cur) return fmt(a);
       const d = cmpVal(a, b);
       return `${fmt(a)}${d === 'up' ? ' <span class="up" title="több, mint most">▲</span>' : d === 'down' ? ' <span class="down" title="kevesebb, mint most">▼</span>' : ''}`;
     };
 
     const html = [];
     html.push(`<div class="sw-current">
-      <div><span class="op op-${cur.op}">${cur.op}</span> <strong>${esc(cur.name)}</strong>${cur.aka ? ` <span class="muted">(korábban ${esc(cur.aka)})</span>` : ''} <span class="badge ${cur.st === 'e' ? 'ertekesitheto' : 'lezart'}">${cur.st === 'e' ? 'forgalmazott' : 'lezárt'}</span></div>
+      ${cur ? `<div><span class="op op-${cur.op}">${cur.op}</span> <strong>${esc(cur.name)}</strong>${cur.aka ? ` <span class="muted">(korábban ${esc(cur.aka)})</span>` : ''} <span class="badge ${cur.st === 'e' ? 'ertekesitheto' : 'lezart'}">${cur.st === 'e' ? 'forgalmazott' : 'lezárt'}</span></div>` : '<div><strong>Mostani számlád alapján</strong></div>'}
       <dl class="kv">
         <div><dt>${esc(periodLabel(u))}</dt><dd>${cev.cost == null ? '?' : ft(cev.cost)}</dd></div>
-        <div><dt>Havonta</dt><dd>${ft(cev.monthly)}</dd></div>
-        <div><dt>Belföldi net</dt><dd>${gb(cur.data)}</dd></div>
+        <div><dt>Havonta${fee ? ' (a számládról)' : ''}</dt><dd>${ft(cev.monthly)}</dd></div>
+        ${cur ? `<div><dt>Belföldi net</dt><dd>${gb(cur.data)}</dd></div>
         <div><dt>EU net</dt><dd>${gb(cur.eu)}</dd></div>
-        <div><dt>Perc</dt><dd>${cur.cat === 'net' ? '–' : qty(cur.min, cur.units ? 'egység' : 'perc')}</dd></div>
+        <div><dt>Perc</dt><dd>${cur.cat === 'net' ? '–' : qty(cur.min, cur.units ? 'egység' : 'perc')}</dd></div>` : ''}
       </dl>
       ${cev.fits ? '' : `<p class="warn">A mostani csomagod nem fedi a megadott fogyasztást: ${esc(cev.reasons.join(', '))}.</p>`}
-      ${cur.st === 'l' ? '<p class="warn"><strong>Figyelem:</strong> a mostani csomagod lezárt. Ha váltasz, később nem tudsz visszaváltani rá, mert lezárt csomagra a szolgáltatók ÁSZF-je szerint nem lehet új szerződést kötni vagy visszaváltani.</p>' : ''}
+      ${cur && cur.st === 'l' ? '<p class="warn"><strong>Figyelem:</strong> a mostani csomagod lezárt. Ha váltasz, később nem tudsz visszaváltani rá, mert lezárt csomagra a szolgáltatók ÁSZF-je szerint nem lehet új szerződést kötni vagy visszaváltani.</p>' : ''}
     </div>`);
 
     if (!cands.length) {
@@ -448,9 +500,9 @@
           <td class="num">${ft(ev.cost)}</td>
           <td class="num"><span class="${cls}">${save == null ? '?' : (save > 0 ? '−' : '+') + ft(Math.abs(save))}</span></td>
           <td class="num"><span class="${cls}">${y == null ? '?' : (y > 0 ? '−' : '+') + ft(Math.abs(y))}</span></td>
-          <td class="num">${delta(p.data, cur.data, gb)}</td>
-          <td class="num">${delta(p.eu, cur.eu, gb)}</td>
-          <td class="num">${p.cat === 'net' ? '–' : delta(p.min, cur.min, (v) => qty(v, 'perc'))}</td>
+          <td class="num">${delta(p.data, cur && cur.data, gb)}</td>
+          <td class="num">${delta(p.eu, cur && cur.eu, gb)}</td>
+          <td class="num">${p.cat === 'net' ? '–' : delta(p.min, cur && cur.min, (v) => qty(v, 'perc'))}</td>
         </tr>`);
       }
       html.push('</tbody></table></div>');
@@ -640,8 +692,8 @@
       // és újrarajzolná a táblát éppen egy kattintás közben.
       el.addEventListener(isText ? 'input' : 'change', fn);
     };
-    $$('#settings input, #settings select').forEach((el) => on(el, () => { saveSettings(); if (view === 'cmp') renderCompare(); else refresh(); }));
-    ['#sw-cur', '#sw-same', '#sw-cheaper'].forEach((sel) => on($(sel), renderSwitch));
+    $$('#settings input[id], #settings select').forEach((el) => on(el, () => { saveSettings(); settingsChanged(el); if (view === 'cmp') renderCompare(); else refresh(); }));
+    ['#sw-cur', '#sw-fee', '#sw-same', '#sw-cheaper'].forEach((sel) => on($(sel), renderSwitch));
     ['#hh-net', '#hh-tv', '#hh-cur', '#hh-mobilnet'].forEach((sel) => on($(sel), renderHH));
     $('#hh-members').addEventListener('input', (e) => {
       const row = e.target.closest('[data-i]');
@@ -660,7 +712,16 @@
       members.push({ data: 5, min: 100, sms: 10 });
       renderMembers(); renderHH();
     });
-    $$('.filters input, .filters select').forEach((el) => on(el, render));
+    $$('.filterbar input, .filterbar select').forEach((el) => on(el, render));
+    $('#list').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-cmp]');
+      if (c) { toggle(c.dataset.cmp, !selected.has(c.dataset.cmp)); return; }
+      const m = e.target.closest('[data-more]');
+      const card = e.target.closest('.plan');
+      if (!card || e.target.closest('a, .plan-body')) return;
+      if (m || e.target.closest('.plan-main')) toggleCard(card);
+    });
+    bindSettingsUI();
     ['#pick-q', '#pick-e', '#pick-l'].forEach((s) => on($(s), renderPicker));
     ['#cmp-sort', '#cmp-diff'].forEach((s) => on($(s), renderCompare));
 
@@ -674,20 +735,60 @@
     });
     $('#pick-clear').addEventListener('click', () => { selected.clear(); saveSel(); syncSelection(); });
     window.addEventListener('hashchange', route);
-    $$('.preset').forEach((b) => b.addEventListener('click', () => {
-      const [m, s, d] = b.dataset.p.split(',');
-      $('#u-min').value = m; $('#u-sms').value = s; $('#u-data').value = d;
-      $$('.preset').forEach((x) => x.classList.toggle('on', x === b));
-      saveSettings(); refresh();
-    }));
     $('#more-btn').addEventListener('click', () => { render.limit += 25; const k = render.limitKey; render(); render.limitKey = k; });
     bindTour();
+  }
+
+
+  // ---------- beállító panel: csúszkák, profilok, időtáv, összefoglaló
+  function toggleCard(card, force) {
+    const open = force != null ? force : !card.classList.contains('open');
+    card.classList.toggle('open', open);
+    $('.plan-body', card).hidden = !open;
+    const b = $('[data-more]', card);
+    if (b) b.setAttribute('aria-expanded', String(open));
+  }
+  function syncRanges() {
+    $$('.range[data-for]').forEach((r) => { const v = parseFloat($('#' + r.dataset.for).value) || 0; r.value = Math.min(+r.max, v); });
+    $$('#horizon [data-h]').forEach((b) => b.classList.toggle('on', b.dataset.h === $('#u-months').value));
+    $('#infl-out').textContent = `${nf1.format(parseFloat($('#u-infl').value) || 0)}% / év`;
+    const on = Math.round(parseFloat($('#u-onnet').value) || 0);
+    $('#onnet-out').textContent = `${on}%`;
+    $('#offnet-out').textContent = `${100 - on}%`;
+    const disc = ['Telekom', 'Yettel', 'One'].filter((o) => $('#d-' + o).checked).length;
+    $('#adv-badge').textContent = `${$('#u-months').value} hó · ${on}% hálón belül · ${disc ? `${disc} kedvezmény` : 'kedvezmények nélkül'}`;
+    // aktív profil
+    const key = [$('#u-min').value, $('#u-sms').value, $('#u-data').value].map((x) => String(parseFloat(x) || 0)).join(',');
+    let name = 'Egyéni beállítás';
+    $$('.preset').forEach((b) => { const hit = b.dataset.p === key; b.classList.toggle('on', hit); if (hit) name = 'Profil: ' + b.dataset.name; });
+    $('#profile-label').textContent = name;
+  }
+  function settingsChanged() { syncRanges(); }
+  function bindSettingsUI() {
+    $$('.range[data-for]').forEach((r) => r.addEventListener('input', () => {
+      const t = $('#' + r.dataset.for);
+      t.value = r.value;
+      t.dispatchEvent(new Event('input'));
+    }));
+    $$('#horizon [data-h]').forEach((b) => b.addEventListener('click', () => {
+      $('#u-months').value = b.dataset.h;
+      $('#u-months').dispatchEvent(new Event('change'));
+    }));
+    $$('.preset').forEach((b) => b.addEventListener('click', () => {
+      const [m, sm, d] = b.dataset.p.split(',');
+      $('#u-min').value = m; $('#u-sms').value = sm; $('#u-data').value = d;
+      saveSettings(); syncRanges(); refresh();
+    }));
+    $$('[data-open-method]').forEach((b) => b.addEventListener('click', () => { const d = $('#method-modal'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }));
+    $$('[data-close-method]').forEach((b) => b.addEventListener('click', () => $('#method-modal').close()));
+    $('#method-modal').addEventListener('click', (e) => { if (e.target.id === 'method-modal') e.target.close(); });
+    syncRanges();
   }
 
   // ---------- végigvezető bemutató (clickthrough)
   const TOUR = [
     { sel: '#settings .usage', view: 'lista', title: 'Kezdd itt', text: 'Írd be, mennyit netezel, telefonálsz és SMS-ezel egy hónapban. Minden számítás ebből indul. A „További beállítások” alatt időtávot, díjemelést és kedvezményeket is megadhatsz.' },
-    { sel: '#list .pkg-item', view: 'lista', title: 'A neked megfelelő csomagok', text: 'A lista a becsült költség szerint rendez, legfelül a neked legolcsóbb, ami belefér a keretedbe. Kattints egy csomagra: lenyílnak a részletek, és ott jelölheted összehasonlításra.', open: true },
+    { sel: '#list .plan', view: 'lista', title: 'A neked megfelelő csomagok', text: 'A lista a becsült havi költség szerint rendez, legfelül a neked legolcsóbb, ami belefér a keretedbe. A sávok mutatják, mennyit használsz a keretből; narancs, ha túllépnéd. A „+ Összehasonlít” gombbal teheted egymás mellé a csomagokat, a nyíllal nyílnak le a részletek.', open: true },
     { sel: '#tab-cmp', view: 'lista', title: 'Összehasonlítás', text: 'A kiválasztott csomagokat itt teheted egymás mellé, akármennyit. A soronként legjobb értéket zölddel jelöljük.' },
     { sel: '#tab-sw', view: 'lista', title: 'Mennyit spórolnék?', text: 'Add meg a mostani csomagodat (a régi Vodafone-neveket is felismeri), és megmutatjuk, mennyit spórolnál egy váltással egy év alatt.' },
     { sel: '#tab-hh', view: 'lista', title: 'Az egész háztartás', text: 'Több mobil, otthoni internet és TV együtt: kiszámoljuk mindhárom szolgáltatónál a csomagkedvezményekkel, és összevetjük a mostani számláddal.' }
@@ -698,7 +799,7 @@
     if (st.view && view !== st.view) location.hash = '#lista';
     const el = $(st.sel);
     if (!el) { tourEnd(); return; }
-    if (st.open && el.tagName === 'DETAILS') el.open = true;
+    if (st.open && el.classList.contains('plan')) toggleCard(el, true);
     el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     setTimeout(() => {
       const r = el.getBoundingClientRect();
@@ -796,8 +897,8 @@
       if (!name) return;
       $('#q').value = name;
       render();
-      const first = $('#list .pkg-item');
-      if (first) { first.open = true; first.scrollIntoView({ block: 'center' }); }
+      const first = $('#list .plan');
+      if (first) { toggleCard(first, true); first.scrollIntoView({ block: 'center' }); }
     }).catch(() => {});
   }
 })();
