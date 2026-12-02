@@ -446,7 +446,41 @@
   };
 
   // Az NMHH hivatalos Átlagos Havi Költségmutató (ÁHK) kalkulátora – forgalmazott csomagokhoz
+
+  // ---------- Nemzetközi hívás és EU-roaming felár (a mai ÁSZF-díjak minden – régi – csomagra is)
+  // Telekom 3/a (2026.11.01) 6.1 és roaming; Yettel 1/A 8.1–8.2 és 1. roaming díjzóna; One 2/A_1 tarifatáblák és nemzetközi díjzónák.
+  // A 'eu' érték azt jelenti, hogy az adott szolgáltató az országot az EU-s díjzónába sorolja (EU-s percdíj, EU-s keret).
+  const INTL = {
+    eu: { Telekom: 37, Yettel: 93.1, One: 76 },
+    // EU-roaming adat a méltányos EU-kereten felül, Ft/GB (Ft/MB × 1024)
+    roamGb: { Telekom: 0.4352 * 1024, Yettel: 0.44 * 1024, One: 0.3 * 1024 },
+    roamMb: { Telekom: 0.4352, Yettel: 0.44, One: 0.3 },
+    dest: [
+      { id: 'us', name: 'USA, Kanada', Telekom: 99, Yettel: 91, One: 160 },
+      { id: 'rs', name: 'Szerbia', Telekom: 159, Yettel: 162, One: 100 },
+      { id: 'ua', name: 'Ukrajna', Telekom: 81, Yettel: 142, One: 100 },
+      { id: 'gb', name: 'Egyesült Királyság (mobil)', Telekom: 81, Yettel: 162, One: 'eu' },
+      { id: 'ch', name: 'Svájc (mobil)', Telekom: 179, Yettel: 162, One: 'eu' },
+      { id: 'tr', name: 'Törökország (mobil)', Telekom: 179, Yettel: 162, One: 'eu' }
+    ],
+    src: {
+      Telekom: '3/a melléklet 6.1 (nemzetközi díjzónák), a Mobil 2026 tarifatáblák EU-s percdíja és a roaming túlforgalmazási díj',
+      Yettel: '1/A melléklet 8.1–8.2 (nemzetközi díjzónák, EU-n belüli hívás legfeljebb 93,10 Ft/perc) és az 1. roaming díjzóna többletdíja',
+      One: '2/A_1 melléklet tarifatáblái, nemzetközi díjzóna-besorolás és az 1. roaming díjzóna adatforgalmi díja'
+    }
+  };
+  // Csomagonkénti kivételek a csomag ÁSZF-leírása alapján:
+  //  euCall = U: korlátlan EU-ba; 'shared': a belföldi keretből fogy (Telekom 2025–2026); szám: ennyi EU-perc jár
+  for (const p of packages) {
+    if (p.cat === 'net') continue;
+    const note = p.note || '';
+    if (/Korlátlan hívás EU/i.test(note)) p.euCall = U;
+    else if (p.op === 'Telekom' && !p.prepaid && /Mobil \S+ 202[56]/.test(p.name)) p.euCall = 'shared';
+    else { const m = /(\d+) perc nemzetközi hívás EU/.exec(note); if (m) p.euCall = +m[1]; }
+    if (/nyugat-balkán/i.test(note)) p.intlFree = ['rs'];
+  }
+
   const NMHH_AHK = 'https://nmhh.hu/cikk/259508/A_lakossagi_telefondijcsomagok_szolgaltatasai_es_varhato_havi_koltsegei';
 
-  window.TARIFA = { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, COVERAGE, NMHH_AHK, U, builtAt: '2026-11-30' };
+  window.TARIFA = { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, COVERAGE, NMHH_AHK, INTL, U, builtAt: '2026-11-30' };
 })();

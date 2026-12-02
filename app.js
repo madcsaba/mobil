@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, COVERAGE, NMHH_AHK, U } = window.TARIFA;
+  const { SOURCES, FEE_LABEL, packages, HOME, BUNDLE, COVERAGE, NMHH_AHK, INTL, U } = window.TARIFA;
   const nmhhLink = (p) => (p.st === 'e' ? `<a class="nmhh-link" href="${NMHH_AHK}" target="_blank" rel="noopener" title="Az NMHH hivatalos kalkulátora a ma előfizethető csomagokhoz">Hatósági összevetés: NMHH ↗</a>` : '');
   const covLink = (op, label) => `<a class="cov-link" href="${COVERAGE[op]}" target="_blank" rel="noopener">${label || `${op} lefedettség a címedre`} ↗</a>`;
   const $ = (s, r = document) => r.querySelector(s);
@@ -55,6 +55,7 @@
     const n = (id) => Math.max(0, parseFloat($(id).value) || 0);
     return {
       data: n('#u-data'), min: n('#u-min'), sms: n('#u-sms'), eu: n('#u-eu'),
+      euMin: n('#u-euc'), wMin: n('#u-wc'), wDest: $('#u-wdest').value,
       months: parseInt($('#u-months').value, 10) || 1,
       infl: n('#u-infl'),
       onnet: Math.min(100, n('#u-onnet')),
@@ -75,6 +76,8 @@
     const parts = [];
     if (u.months > 1 && ev.monthly != null) parts.push(`havonta ${ft(ev.monthly)}`);
     if (ev.extra > 0) parts.push(`+${ft(ev.extra)}/hó kereten felül`);
+    if (ev.intl > 0) parts.push(`+${ft(ev.intl)}/hó nemzetközi hívás`);
+    if (ev.roam > 0) parts.push(`+${ft(ev.roam)}/hó EU-roaming felár`);
     if (ev.entry > 0) parts.push(`belépési díj ${ft(ev.entry)}`);
     if (ev.entryUnknown) parts.push('belépési díj: nincs adat');
     return parts.join(', ');
@@ -87,12 +90,30 @@
     let unknown = false;
     const reasons = [];
 
-    if (p.cat === 'net' && u.min > 0) {
+    if (p.cat === 'net' && (u.min > 0 || u.euMin > 0 || u.wMin > 0)) {
       reasons.push('hívás nem lehetséges');
     }
 
-    // Ha a csomagban a saját hálózaton belüli hívás korlátlan, ezek a percek nem fogynak a keretből
-    const callMin = p.onnet ? u.min * (1 - (u.onnet || 0) / 100) : u.min;
+    // Nemzetközi hívások: a szolgáltató mai díjai minden csomagra (a régiekre is)
+    let intl = 0;
+    let sharedEu = 0;
+    if (p.cat !== 'net') {
+      const dest = INTL.dest.find((d) => d.id === u.wDest);
+      let euMin = u.euMin || 0;
+      let wMin = u.wMin || 0;
+      let wRate = dest ? dest[p.op] : null;
+      if (wRate === 'eu') { euMin += wMin; wMin = 0; }
+      if (dest && p.intlFree && p.intlFree.includes(dest.id)) wMin = 0;
+      if (p.euCall === U) euMin = 0;
+      else if (p.euCall === 'shared') { sharedEu = euMin; euMin = 0; }
+      else if (typeof p.euCall === 'number') euMin = Math.max(0, euMin - p.euCall);
+      intl = euMin * INTL.eu[p.op];
+      if (wMin > 0) { if (typeof wRate !== 'number') unknown = true; else intl += wMin * wRate; }
+    }
+
+    // Ha a csomagban a saját hálózaton belüli hívás korlátlan, ezek a percek nem fogynak a keretből.
+    // A Telekom 2025–2026-os csomagjainál az EU-ba irányuló hívás is a belföldi keretből fogy.
+    const callMin = (p.onnet ? u.min * (1 - (u.onnet || 0) / 100) : u.min) + sharedEu;
     if (p.units) {
       // Telekom: közös perc+SMS egység
       const over = Math.max(0, callMin + u.sms - p.min);
@@ -113,13 +134,16 @@
     }
 
     if (p.data !== U && u.data > p.data) reasons.push('kevés a net');
+    // EU-roaming: a méltányos EU-kereten felül a szolgáltató MB-onkénti felárat számol
+    let roam = 0;
     if (u.eu > 0) {
       if (p.eu == null) reasons.push('EU-keret ismeretlen');
-      else if (p.eu !== U && u.eu > p.eu) reasons.push('kevés az EU-net');
+      else if (p.eu !== U && u.eu > p.eu) roam = (u.eu - p.eu) * INTL.roamGb[p.op];
+      if (p.data !== U && u.eu > p.data) reasons.push('kevés a net az EU-s használathoz');
     }
 
     const fee = effFee(p, u);
-    const monthly = unknown ? null : fee + extra;
+    const monthly = unknown ? null : fee + extra + intl + roam;
     // Belépési díj csak új szerződésnél és csak forgalmazott csomagra (lezártra nem lehet szerződni)
     const wantsEntry = u.entry && !opts.current && p.st === 'e' && u.months > 1;
     const entry = wantsEntry ? ENTRY[p.op] || 0 : 0;
@@ -131,6 +155,8 @@
       entryUnknown,
       cost: monthly == null ? null : periodTotal(monthly, u) + entry,
       extra,
+      intl,
+      roam,
       fits: reasons.length === 0,
       reasons
     };
@@ -756,7 +782,8 @@
     $('#onnet-out').textContent = `${on}%`;
     $('#offnet-out').textContent = `${100 - on}%`;
     const disc = ['Telekom', 'Yettel', 'One'].filter((o) => $('#d-' + o).checked).length;
-    $('#adv-badge').textContent = `${$('#u-months').value} hó · ${on}% hálón belül · ${disc ? `${disc} kedvezmény` : 'kedvezmények nélkül'}`;
+    const abroad = (parseFloat($('#u-euc').value) || 0) + (parseFloat($('#u-wc').value) || 0);
+    $('#adv-badge').textContent = `${$('#u-months').value} hó · ${on}% hálón belül · ${disc ? `${disc} kedvezmény` : 'kedvezmények nélkül'}${abroad ? ` · ${nf0.format(abroad)} perc külföldre` : ''}`;
     // aktív profil
     const key = [$('#u-min').value, $('#u-sms').value, $('#u-data').value].map((x) => String(parseFloat(x) || 0)).join(',');
     let name = 'Egyéni beállítás';
@@ -880,6 +907,7 @@
   $('#sw-list').innerHTML = Object.keys(byName).sort((a, b) => a.localeCompare(b, 'hu')).map((n) => `<option value="${esc(n)}">${byName[n].name !== n ? 'ma: ' + esc(byName[n].name) : ''}</option>`).join('');
 
   $('#guide-cov').innerHTML = ['Yettel', 'Telekom', 'One'].map((op) => covLink(op, op + ' lefedettségi térkép')).join(' ');
+  $('#u-wdest').innerHTML = INTL.dest.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
   meta();
   loadSettings();
   loadHH();

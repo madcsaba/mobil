@@ -84,7 +84,7 @@
       <details class="adv" id="more-settings">
         <summary>
           <span class="adv-ico" aria-hidden="true"><svg width="16" height="16"><use href="#i-sliders"/></svg></span>
-          <span class="adv-title"><strong>További beállítások</strong> <span class="muted">(időtáv, díjemelés, hálózaton belüli arány, kedvezmények)</span></span>
+          <span class="adv-title"><strong>További beállítások</strong> <span class="muted">(időtáv, díjemelés, hálózaton belüli arány, kedvezmények, külföld)</span></span>
           <span class="adv-badge" id="adv-badge"></span>
           <svg class="adv-chev" width="18" height="18" aria-hidden="true"><use href="#i-chev"/></svg>
         </summary>
@@ -114,6 +114,13 @@
             <label class="switch"><span>Yettel e-Komfort kedvezmény</span><input type="checkbox" id="d-Yettel"><i aria-hidden="true"></i></label>
             <label class="switch"><span>One 1–2 éves határozott idejű ár</span><input type="checkbox" id="d-One"><i aria-hidden="true"></i></label>
             <label class="switch"><span>Belépési díj beszámítása új szerződésnél</span><input type="checkbox" id="u-entry" checked><i aria-hidden="true"></i></label>
+          </div>
+          <div class="adv-col adv-intl">
+            <span class="field-label">Külföldi használat</span>
+            <label class="mini-field" for="u-euc"><span>Hívás EU-országokba</span><span class="num-unit"><input type="number" id="u-euc" min="0" max="3000" step="5" value="0"><span>perc/hó</span></span></label>
+            <label class="mini-field" for="u-wc"><span>Hívás EU-n kívülre</span><span class="num-unit"><input type="number" id="u-wc" min="0" max="3000" step="5" value="0"><span>perc/hó</span></span></label>
+            <label class="mini-field" for="u-wdest"><span>Célország</span><select id="u-wdest" aria-label="EU-n kívüli célország"></select></label>
+            <p class="hint">Mindhárom szolgáltató <strong>mai</strong> nemzetközi díjaival számolunk, a régi csomagoknál is. Az EU-roaming netet a fenti „EU roaming net” mező adja meg; a csomag EU-keretén felül MB-onkénti felár jár (Telekom 0,44, Yettel 0,44, One 0,30 Ft/MB).</p>
           </div>
         </div>
       </details>
@@ -337,7 +344,8 @@
         <li>Hálózaton belüli hívások: a „További beállítások” alatt megadhatod, a hívásaid hány százaléka megy ugyanahhoz a szolgáltatóhoz. A saját hálózaton belül korlátlan csomagoknál (pl. Telekom Mobil M, One Tarifa S, régi One Go csomagok) ezek a percek nem fogynak a keretből. Alapértéke 53%, az NMHH mobilpiaci jelentése szerinti hazai átlag (2026. II. negyedév); 0-ra állítva ezek a csomagok inkább drágábbnak látszanak.</li>
       <li>A tipikus profilok az <a href="https://nmhh.hu/dokumentum/261773/nmhh_mobilpiaci_jelentes_2026_ii_negyedev.pdf" target="_blank" rel="noopener">NMHH mobilpiaci jelentéséből</a> származnak: az átlagos lakossági havidíjas előfizető havi 298 percet beszél, 6 SMS-t küld és 26 GB-ot netezik; a feltöltőkártyás havi 28 percet és 2 SMS-t, a netezők átlagosan kb. 10 GB-ot.</li>
       <li>Hatósági összevetés: a ma előfizethető csomagokra az <a href="https://nmhh.hu/cikk/259508/A_lakossagi_telefondijcsomagok_szolgaltatasai_es_varhato_havi_koltsegei" target="_blank" rel="noopener">NMHH Átlagos Havi Költségmutató (ÁHK) kalkulátora</a> is ad becslést. Egy mintaprofilnál (150 perc, 25 SMS, 5 GB) a One és a Yettel csomagjainál forintra egyezik a két számítás; a Telekomnál az NMHH a belépési díj 12-ed részét a havi költségbe számolja, mi az időtávos összköltséghez adjuk.</li>
-      <li>A becsült havi költség: havidíj + a kereten felüli percek a csomag percdíjával + kereten felüli SMS. Ha az adatkeret kevés, a csomag „nem fér bele” jelölést kap, mert a kereten túli adathasználatot a szolgáltatók általában lassítással vagy külön kiegészítővel kezelik, nem percdíjjal.</li>
+      <li>A becsült havi költség: havidíj + a kereten felüli percek a csomag percdíjával + kereten felüli SMS + nemzetközi hívások + EU-roaming felár. Ha a belföldi adatkeret kevés, a csomag „nem fér bele” jelölést kap, mert a kereten túli adathasználatot a szolgáltatók általában lassítással vagy külön kiegészítővel kezelik, nem percdíjjal.</li>
+      <li>Nemzetközi hívás és roaming: a szolgáltató <strong>mai</strong> ÁSZF-díjai érvényesek a régi csomagokra is. EU-országokba: Telekom 37, Yettel legfeljebb 93,10, One 76 Ft/perc. A Telekom 2025–2026-os csomagjainál az EU-ba irányuló hívás a belföldi keretből fogy; a „korlátlan hívás EU-ba is” csomagoknál (pl. Telekom Mobil XL, One Tarifa XXL, Maxi+, Infinity 5G) és a Yettel Prime L/XXL 2026 20/40 EU-percénél ingyenes. EU-n kívülre a célország díjzónája számít (pl. USA, Kanada: Telekom 99, Yettel 91, One 160 Ft/perc). A One az Egyesült Királyságot, Svájcot és Törökországot az EU-s díjzónába sorolja. Az EU-roaming netnél a csomag EU-keretén felül a szolgáltatók MB-onkénti felárat számolnak (Telekom 0,4352, Yettel 0,44, One 0,30 Ft/MB). Az EU-n kívüli roamingot nem számoljuk, mert ott a szolgáltatók napijeggyel vagy külön csomaggal árazzák.</li>
         <li>A Telekomnál a hang díjcsomag mellé kötelező adatcsomagot választani. A lista ezért az ÁSZF szerint megengedett hang + adat párosításokat mutatja, a két havidíj összegével.</li>
         <li>A Telekom „egység” keretei közösek a percekre és az SMS-ekre. A szolgáltatón belüli korlátlan hívásokat a „Perc” oszlop nem számolja, ezek a csomag megjegyzésében szerepelnek.</li>
         <li>Feltöltőkártyás csomagok (Telekom Domino, One Tuti, Yettel kártyás): a 30 naponta megújuló díjakat havira számoljuk át (egy hónap átlagosan 30,4 nap). A SIM-kártya vagy kezdőcsomag egyszeri ára és az egyszeri induló bónuszok nincsenek benne. Az NMHH ezeket 12 hónapra elosztva beszámolja, ezért az ő feltöltőkártyás átlagköltségei kissé eltérhetnek. Csak a forgalmazott feltöltőkártyás csomagok szerepelnek; az üzleti és a flottás csomagok nincsenek benne.</li>

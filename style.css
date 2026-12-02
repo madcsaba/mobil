@@ -530,3 +530,12 @@ td small { display: block; color: var(--muted); font-size: .76rem; white-space: 
 #more-settings input[type=range].range::-moz-range-thumb { background: var(--violet); }
 .switch input:checked + i { background: var(--violet); }
 .seg button.on { color: var(--violet); }
+
+/* Külföldi használat mezők */
+.adv-intl .mini-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; font-size: .92rem; }
+.adv-intl .mini-field select { max-width: 60%; padding: 6px 8px; border: 1px solid var(--line, #d8e0e6); border-radius: 10px; background: var(--card, #fff); font: inherit; }
+.adv-intl .num-unit input { width: 5.5em; }
+#more-settings .adv-intl label.mini-field { flex-direction: row; text-align: left; padding: 8px 12px; border: 1px solid var(--line, #e3e8ee); border-radius: 12px; background: var(--card, #fff); font-weight: 600; margin: 0; }
+#more-settings .adv-intl label.mini-field > span:first-child { flex: 1; }
+#more-settings .adv-intl .num-unit { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+#more-settings .adv-intl .num-unit input { width: 4.5em; padding: 4px 6px; text-align: right; }
